@@ -1,6 +1,6 @@
 # Planet X and SPHEREx — ghi chú đề bài
 
-Nguồn: [Details chính thức](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/?tab=details), đọc ngày 30/10/2026. Độ khó: **Advanced**.
+Nguồn: [Challenge chính thức](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/), đối chiếu ngày 13/11/2026. Độ khó: **Advanced**.
 
 ## Yêu cầu chính
 
@@ -25,13 +25,11 @@ Xây dựng web công khai: nhập tọa độ **Right Ascension (RA)** và **de
 
 ## Tài nguyên
 
-Tab [Resources chính thức](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/?tab=resources) ghi sẽ có tài nguyên ngày **13/11/2026**. Chưa xác nhận endpoint, định dạng, quyền truy cập hoặc bộ ảnh khả dụng.
-
-Trang cũng nhắc không bắt đầu làm sản phẩm trước khi hackathon diễn ra. Repo hiện chứa tài liệu chuẩn bị.
+Tab [Resources chính thức](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/?tab=resources) liệt kê dữ liệu SPHEREx của NASA/IPAC IRSA, tutorial/notebook, Gaia DR3 và WiseView làm tài nguyên tham khảo. Chi tiết endpoint, collection và tình trạng frame được kiểm tra riêng trong [đối chiếu đề và khoảng trống](CHALLENGE_GAP_AUDIT.md).
 
 ## Cách nhóm sẽ đánh giá prototype — đề xuất
 
-Các tiêu chí dưới đây do nhóm đề xuất, chưa phải tính năng đã xây dựng:
+Các tiêu chí dưới đây do nhóm đề xuất; trạng thái hiện tại ghi trong [đối chiếu đề và khoảng trống](CHALLENGE_GAP_AUDIT.md):
 
 - Người mới có thể mở một mục tiêu mẫu và hiểu cách so sánh ảnh mà không cần biết FITS.
 - Cùng một vùng trời được căn chỉnh giữa các thời điểm; chuyển động trên màn hình phải phân biệt được với sai lệch căn chỉnh.

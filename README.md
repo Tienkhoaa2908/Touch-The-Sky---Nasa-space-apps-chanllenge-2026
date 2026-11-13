@@ -6,7 +6,7 @@ Web giúp so sánh ảnh SPHEREx theo thời gian, đánh dấu vùng sai khác 
 
 > Bản phát triển tách riêng từ repo nhóm [nosleepclub_nasa_spherex](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex). Mọi thử nghiệm challenge trong bản này không ghi ngược về repo nguồn. Xem [đối chiếu đề và khoảng trống](docs/CHALLENGE_GAP_AUDIT.md) trước khi mở rộng tính năng.
 
-**[Mở Sky Lab](https://nosleepclub-nasa-spherex.vercel.app)** · [Khám phá tọa độ](https://nosleepclub-nasa-spherex.vercel.app/#explore) · [Cách triển khai](docs/DEPLOYMENT.md) · [Kiểm nghiệm mới](docs/SIGNAL_CONTROL_RESULTS.md).
+**[Demo gốc](https://nosleepclub-nasa-spherex.vercel.app)** · [Khám phá tọa độ bản gốc](https://nosleepclub-nasa-spherex.vercel.app/#explore) · [Triển khai bản gốc](docs/DEPLOYMENT.md) · [Kiểm nghiệm mới](docs/SIGNAL_CONTROL_RESULTS.md).
 
 ## Giao diện theo quy trình
 
@@ -14,7 +14,7 @@ Web giúp so sánh ảnh SPHEREx theo thời gian, đánh dấu vùng sai khác 
 
 Ứng dụng tách thành **Dữ liệu → So ảnh → Kiểm tra → Ghi nhận**, mỗi màn có một hành động chính và đường quay lại. Bỏ các đoạn chữ phụ lặp, giữ nhãn/đơn vị/cảnh báo cần cho quyết định; chi tiết nằm trong mục mở khi cần. Kho kiểm chứng có danh sách báo cáo riêng, không chen vào quy trình xử lý.
 
-Bộ mẫu WISE và truy vấn IRSA giữ ngữ cảnh riêng. Residual không hiển thị vector/SNR của WISE. IRSA cần giữ A và tải B; ghi chú được khôi phục theo đúng truy vấn/cặp ảnh và xuất trong JSON, không gửi vào API nhận xét WISE. Hướng dẫn, Back/Forward và skip link giữ đúng nguồn đang dùng. Các sản phẩm khoa học và số đo WISE không đổi.
+Bộ mẫu WISE và truy vấn IRSA giữ ngữ cảnh riêng. Residual không hiển thị vector/SNR của WISE. Truy vấn IRSA có thể phát chuỗi ảnh theo thời gian hoặc giữ A/B để so nhanh; ghi chú được khôi phục theo đúng truy vấn/cặp ảnh và xuất trong JSON, không gửi vào API nhận xét WISE. Hướng dẫn, Back/Forward và skip link giữ đúng nguồn đang dùng. Các sản phẩm khoa học và số đo WISE không đổi. Xem [đối chiếu yêu cầu và khoảng trống challenge](docs/CHALLENGE_GAP_AUDIT.md).
 
 ## Đối chứng tín hiệu, nguồn chồng và pha pixel
 
@@ -214,8 +214,8 @@ Barnard có một outlier Gaia **6,309″**. Chính mục tiêu Barnard lệch d
 Ứng dụng dùng các sản phẩm nhỏ đã có sẵn trong repo; chỉ cần Python để mở, không cần Node hoặc tải lại dữ liệu.
 
 ```sh
-git clone https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex.git
-cd nosleepclub_nasa_spherex
+git clone https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox.git
+cd nosleepclub_nasa_spherex_sandbox
 python scripts/serve_demo.py
 ```
 
