@@ -87,6 +87,9 @@ SHA-256 với Git; 607 HTTP requests gồm 213 redirect canonical và 394 phản
 MongoDB thành công. Tập lưu là 127.478.741 byte; dữ liệu gốc là 212.215.160 byte.
 Receipt: `data/raw/asset-migration/reconciliation-sandbox-20261114.json`.
 
-Sau khi thu hồi permit, kiểm tra importer bị từ chối; token cục bộ phải bị xóa.
+Sau import và đối soát, permit hash-only đã bị xóa khỏi Atlas Data Explorer;
+collection hiện hiển thị 0 document. Token và tệp permit cục bộ cũng đã bị xóa,
+nên capability upload tạm thời không còn dùng được. Các chunk trong
+`public_asset_chunks` vẫn được giữ nguyên để ứng dụng đọc và để rollback.
 Giữ receipt bất biến trong cache ignored. Không tự động xóa chunk hoặc dọn dữ liệu
 cũ khi cần rollback.
