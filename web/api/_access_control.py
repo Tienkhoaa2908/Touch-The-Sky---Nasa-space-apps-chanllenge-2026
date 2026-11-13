@@ -19,8 +19,9 @@ _counts = {}
 
 
 class AccessDenied(Exception):
-    def __init__(self, code, status, retry_after=None):
+    def __init__(self, code, status, retry_after=None, diagnostic=None):
         self.code, self.status, self.retry_after = code, status, retry_after
+        self.diagnostic = diagnostic
         super().__init__(code)
 
 
@@ -51,6 +52,24 @@ def address(headers, client_address, is_production):
 
 def hashed(value):
     return sha256(value.encode('ascii')).hexdigest()
+
+
+def _mongo_diagnostic(exc):
+    # Log only a fixed category; driver messages can include sensitive connection data.
+    name = type(exc).__name__
+    if name in {'ConfigurationError', 'InvalidURI'}:
+        return 'mongo_configuration_error'
+    if name == 'ServerSelectionTimeoutError':
+        return 'mongo_server_selection_timeout'
+    if name == 'AuthenticationFailure':
+        return 'mongo_authentication_failure'
+    if name == 'OperationFailure':
+        return 'mongo_operation_failure'
+    if name in {'ConnectionFailure', 'AutoReconnect', 'NetworkTimeout', 'WaitQueueTimeoutError'}:
+        return 'mongo_connection_failure'
+    if name in {'ImportError', 'ModuleNotFoundError'}:
+        return 'mongo_driver_missing'
+    return 'mongo_unexpected_error'
 
 
 @lru_cache(maxsize=1)
@@ -123,7 +142,7 @@ def guard(endpoint, headers, client_address, now=None):
     retry = max(1, int((minute + 1) * 60 - timestamp + 0.999))
     uri_configured = bool(os.environ.get('MONGODB_URI'))
     if is_production and not uri_configured:
-        raise AccessDenied('rate_storage_unavailable', 503)
+        raise AccessDenied('rate_storage_unavailable', 503, diagnostic='mongo_uri_missing')
     # Include minute in the digest, so stored identifiers do not link minutes.
     ip_hash = hashed(f'{namespace}|{endpoint}|{minute}|{ip}')
     _burst(endpoint, ip_hash, timestamp)
@@ -134,5 +153,6 @@ def guard(endpoint, headers, client_address, now=None):
         return _mongo(endpoint, namespace, minute, ip_hash, ip_limit, global_limit, retry)
     except AccessDenied:
         raise
-    except Exception:
-        raise AccessDenied('rate_storage_unavailable', 503)
+    except Exception as exc:
+        raise AccessDenied('rate_storage_unavailable', 503,
+                           diagnostic=_mongo_diagnostic(exc)) from None

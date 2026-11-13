@@ -285,7 +285,8 @@ class handler(BaseHTTPRequestHandler):
                                     'source_format': 'VOTable TABLEDATA', 'collection': 'spherex_' + params['release'] + ('_deep' if params['deep'] else '')}}, 'ok')
         except AccessDenied as exc:
             self.retry_after = exc.retry_after
-            return self.reply(exc.status, {'error': exc.code}, 'rate_limit' if exc.status == 429 else 'rate_unavailable')
+            return self.reply(exc.status, {'error': exc.code}, 'rate_limit' if exc.status == 429 else 'rate_unavailable',
+                              error_code=exc.diagnostic)
         except ValueError as exc:
             return self.reply(400, {'error': str(exc)}, 'validation')
         except UpstreamError as exc:

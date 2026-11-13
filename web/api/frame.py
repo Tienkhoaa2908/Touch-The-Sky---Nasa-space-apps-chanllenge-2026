@@ -295,7 +295,8 @@ class handler(BaseHTTPRequestHandler):
             return self.respond(200, png, 'image/png', 'ok', h)
         except AccessDenied as exc:
             self.retry_after = exc.retry_after
-            return self.respond(exc.status, json.dumps({'error': exc.code}).encode(), 'application/json', 'rate_limit' if exc.status == 429 else 'rate_unavailable')
+            return self.respond(exc.status, json.dumps({'error': exc.code}).encode(), 'application/json',
+                                'rate_limit' if exc.status == 429 else 'rate_unavailable', error_code=exc.diagnostic)
         except ValueError:
             return self.respond(400, b'{"error":"invalid_parameters"}', 'application/json', 'validation')
         except FrameError as exc:
