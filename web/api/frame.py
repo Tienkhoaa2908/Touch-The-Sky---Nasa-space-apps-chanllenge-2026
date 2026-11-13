@@ -171,7 +171,11 @@ def render(content, p):
             image_hdu, flags_hdu = hdus['IMAGE'], hdus['FLAGS']
             layout = {key: [card.value for card in flags_hdu.header.cards if card.keyword == key]
                       for key in ('MP_SOURCE', 'MP_FULLSAMPLE')}
-            if layout != {'MP_SOURCE': [21], 'MP_FULLSAMPLE': [12]}:
+            expected_layout = {'MP_SOURCE': [21], 'MP_FULLSAMPLE': [12]}
+            # QR2 carries explicit mask-plane cards. DR1 and QR3 use the same
+            # published bit assignments but their FLAGS cutouts omit these
+            # redundant cards, so accept a fully absent layout only there.
+            if layout != expected_layout and (p['release'] == 'qr2' or any(layout.values())):
                 raise FrameError('invalid_flag_layout')
             image = np.asarray(image_hdu.data, dtype=float)
             flags = np.asarray(flags_hdu.data)

@@ -21,10 +21,12 @@ URL = 'https://irsa.ipac.caltech.edu/ibe/data/spherex/qr2/level2/2025W51_1A/l2b-
 
 
 def parameters(**extra):
-    return api.parse_params(urlencode({'url': URL, 'ra': 350, 'dec': 35, 'fov_deg': .005, **extra}))
+    release = extra.pop('release', 'qr2')
+    url = URL.replace('/qr2/level2/', f'/{release}/level2/')
+    return api.parse_params(urlencode({'url': url, 'ra': 350, 'dec': 35, 'fov_deg': .005, **extra}))
 
 
-def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False, zodi=1):
+def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False, zodi=1, flag_header=True):
     w = WCS(naxis=2)
     w.wcs.crpix = [3, 3]
     w.wcs.crval = [350, 35]
@@ -50,7 +52,8 @@ def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False
     zh.header['BUNIT'] = 'MJy / sr'
     output = BytesIO()
     flag_hdu = fits.ImageHDU(flags, name='FLAGS')
-    flag_hdu.header['HIERARCH MP_SOURCE'], flag_hdu.header['HIERARCH MP_FULLSAMPLE'] = 21, 12
+    if flag_header:
+        flag_hdu.header['HIERARCH MP_SOURCE'], flag_hdu.header['HIERARCH MP_FULLSAMPLE'] = 21, 12
     fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(data, header=hdr, name='IMAGE'), flag_hdu, zh]).writeto(output)
     return output.getvalue()
 
@@ -137,6 +140,17 @@ class FrameTest(unittest.TestCase):
         with self.assertRaises(api.FrameError) as error:
             api.render(invalid.getvalue(), p)
         self.assertEqual(error.exception.code, 'invalid_flag_layout')
+
+    def test_dr1_and_qr3_accept_missing_redundant_flag_header_cards(self):
+        for release in ('dr1', 'qr3'):
+            with self.subTest(release=release):
+                png, info = api.render(
+                    synthetic(center_flag=api.FULLSAMPLE, flag_header=False),
+                    parameters(release=release),
+                )
+                rgb = np.array(Image.open(BytesIO(png)))
+                self.assertEqual(tuple(rgb[1, 1]), (255, 140, 0))
+                self.assertEqual(info['masked_pixels'], 1)
 
     def test_wcs_rotation_and_sip_keep_north_up_east_left(self):
         for rotation in (0, 90, 180, 270):

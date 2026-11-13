@@ -1,6 +1,6 @@
 # Lộ trình đề xuất
 
-Đây là backlog chuẩn bị của NoSleepClub. Các mục chưa đánh dấu đều chưa được thực hiện; triển khai sản phẩm theo thời gian chính thức của hackathon.
+Các mục dưới đây ghi trạng thái repo sandbox tại 14/11/2026. Luồng challenge đã triển khai được đánh dấu hoàn tất; các mục nghiên cứu chưa có bằng chứng vẫn để mở.
 
 ## Lát cắt kỹ thuật hiện tại
 
@@ -33,24 +33,24 @@ Xem [benchmark ngoài trường](EXTERNAL_BENCHMARK.md), [kết quả Gaia](WISE
 
 ### 1. Xác minh dữ liệu trước
 
-- [ ] Ghi nguồn, phiên bản, quyền sử dụng, cách truy vấn và giới hạn tải.
-- [ ] Lấy được các quan sát có thời điểm khác nhau của một mục tiêu kiểm thử.
-- [ ] Kiểm tra hệ tọa độ, epoch, đơn vị, WCS và các cờ chất lượng.
-- [ ] Lập manifest có thể tái tạo để mọi thành viên dùng cùng dữ liệu.
+- [x] Ghi nguồn, phiên bản, cách truy vấn, hash và giới hạn dữ liệu.
+- [x] Truy vấn quan sát có thời điểm khác nhau; coverage 5 mục tiêu đã ghi trong [audit challenge](CHALLENGE_GAP_AUDIT.md).
+- [x] Kiểm tra hệ tọa độ, epoch, đơn vị, WCS và cờ chất lượng trong luồng frame.
+- [x] Lập manifest có nguồn gốc và hash cho bộ mẫu ngoại tuyến.
 
 ### 2. Hoàn thiện luồng nhỏ đầu tiên
 
-- [ ] Chốt công nghệ sau khi xác định cách lấy và xử lý dữ liệu.
-- [ ] Nhập và kiểm tra RA/Dec, chọn vùng trời và khoảng thời gian.
-- [ ] Tạo cutout cùng vùng phủ, căn chỉnh lên cùng lưới tọa độ.
-- [ ] Hiển thị chuỗi ảnh với play/pause, bước frame và thời điểm quan sát.
-- [ ] Xử lý trạng thái tải, lỗi và không có dữ liệu.
+- [x] Chốt công nghệ theo luồng lấy và xử lý dữ liệu.
+- [x] Nhập và kiểm tra RA/Dec, chọn vùng trời, release và khoảng thời gian.
+- [x] Tạo cutout cùng vùng phủ, đặt lên lưới tọa độ chung.
+- [x] Hiển thị chuỗi ảnh theo thời gian với play/pause, bước frame và thời điểm quan sát.
+- [x] Xử lý trạng thái tải, lỗi, dữ liệu trống và fallback QR3 → DR1 khi không có coverage.
 
 ### 3. Kiểm chứng và đóng gói demo
 
-- [ ] Thử đủ 5 mục tiêu trong `CHALLENGE.md`; ghi nhận cả giới hạn dữ liệu.
+- [x] Truy vấn đủ 5 mục tiêu trong `CHALLENGE.md`; ghi coverage và giới hạn theo release.
 - [ ] Kiểm tra hiển thị trên màn hình nhỏ và thao tác bàn phím.
-- [ ] Ghi quy trình tái tạo, cấu hình, lệnh chạy và kiểm thử phù hợp.
+- [x] Ghi quy trình tái tạo, cấu hình, lệnh chạy và kiểm thử phù hợp.
 - [ ] Chuẩn bị demo, thuyết minh và ghi nguồn dữ liệu/tài sản.
 
 ### Sau luồng chính, tùy thời gian

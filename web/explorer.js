@@ -3,7 +3,8 @@
 (() => {
   const el = id => document.getElementById(id), BANDS = [[.75,1.09],[1.10,1.62],[1.63,2.41],[2.42,3.82],[3.83,4.41],[4.42,5.00]];
   const presets = {
-    wise0855:[133.7601213914074,-7.242127941212259], barnard:[269.44626688537255,4.768222216475269],
+    // Coordinates printed in the challenge: 08h55m10.831s, -07d14m42.53s.
+    wise0855:[133.79512916666667,-7.245147222222222], barnard:[269.44626688537255,4.768222216475269],
     epsilon:[331.04583333,-56.78333333], rwaur:[76.95652603458332,30.401438173888888], rdra:[248.16761083294998,66.75497941722]
   };
   let rows=[], query=null, provenance=null, current=-1, displayed=-1, reference=-1, generation=0, request=null, timer=null, playbackMode=null, playbackRun=0, range=null, maskPolicy=null, dirty=true;
@@ -40,8 +41,8 @@
   }
   function notify(kind){if(typeof CustomEvent==="function")document.dispatchEvent(new CustomEvent("explorer:state",{detail:{kind,context:context()}}));}
   function dateSummary(){const a=el("explorer-from").value,b=el("explorer-to").value,fmt=v=>v.split("-").reverse().join("/");el("explorer-date-summary").textContent=a&&b?`Khoảng ngày · ${fmt(a)}–${fmt(b)}`:a||b?"Khoảng ngày · chưa đủ hai ngày":"Khoảng ngày · tùy chọn";}
-  function setStatus(text,error=false) {el("explorer-status").textContent=text;el("explorer-status").classList.toggle("is-error",error);notify("status");}
-  function markDirty(){saveNote();dateSummary();dirty=true;stop();noteKey=null;el("explorer-note").value="";for(const id of["explorer-pin","explorer-play","explorer-series-play","explorer-export"])el(id).disabled=true;notify("dirty");}
+  function setStatus(text,error=false) {el("explorer-status").textContent=text;el("explorer-status").classList.toggle("is-error",error);el("explorer-try-dr1").hidden=true;notify("status");}
+  function markDirty(){saveNote();dateSummary();dirty=true;stop();noteKey=null;el("explorer-note").value="";el("explorer-try-dr1").hidden=true;for(const id of["explorer-pin","explorer-play","explorer-series-play","explorer-export"])el(id).disabled=true;notify("dirty");}
   function apiError(response,code) {
     if(response.status===429){const retry=response.headers?.get("Retry-After");return `Đã đạt giới hạn tạm thời${retry&&/^\d{1,5}$/.test(retry)?`. Thử lại sau ${retry} giây`:". Hãy thử lại sau"}`;}
     if(code==="upstream_timeout")return "IRSA phản hồi quá chậm";
@@ -172,9 +173,17 @@
       const share=new URL(location.href);for(const key of [...share.searchParams.keys()])if(key.startsWith("sky_"))share.searchParams.delete(key);
       for(const key of ["ra","dec","fov","det","release","from","to"])if(query[key]!=="")share.searchParams.set(`sky_${key}`,String(query[key]));share.hash="explore";history.replaceState(null,"",share);
       notify("results");const first=rows.findIndex(row=>row.access_url);
-      if(first>=0)await show(first);else setStatus(rows.length?"Danh sách không có URL ảnh hỗ trợ. Quay lại Dữ liệu để đổi truy vấn.":data.truncated?"Chưa thấy detector đã chọn trong phần kết quả bị cắt. Hãy thu hẹp truy vấn.":"Không có quan sát phù hợp. Đổi release hoặc khoảng ngày rồi tìm lại.");
+      if(first>=0)await show(first);else {
+        setStatus(rows.length?"Danh sách không có URL ảnh hỗ trợ. Quay lại Dữ liệu để đổi truy vấn.":data.truncated?"Chưa thấy detector đã chọn trong phần kết quả bị cắt. Hãy thu hẹp truy vấn.":"Không có quan sát phù hợp. Đổi release hoặc khoảng ngày rồi tìm lại.");
+        if(!rows.length&&!data.truncated&&query.release==="qr3")el("explorer-try-dr1").hidden=false;
+      }
     }catch(error){if(error.name!=="AbortError"&&seq===generation)setStatus(`Truy vấn chưa thành công: ${error.message}. Bấm tìm lại hoặc chọn Bộ mẫu WISE 0855.`,true);}
     finally{if(seq===generation)el("explorer-search").disabled=false;}
+  });
+  el("explorer-try-dr1").addEventListener("click",()=>{
+    if(!query||query.release!=="qr3")return;
+    el("explorer-release").value="dr1";
+    el("explorer-form").requestSubmit();
   });
   el("explorer-preset").addEventListener("change",()=>{const id=el("explorer-preset").value,p=presets[id];if(p){el("explorer-ra").value=p[0].toString();el("explorer-dec").value=p[1].toString();if(id==="epsilon")el("explorer-fov").value="0.12";}markDirty();});
   el("explorer-previous").addEventListener("click",()=>show(current-1));el("explorer-next").addEventListener("click",()=>show(current+1));

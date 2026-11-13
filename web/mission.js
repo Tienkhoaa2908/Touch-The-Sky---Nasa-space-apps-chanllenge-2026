@@ -34,6 +34,28 @@ document.addEventListener("scene:loaded",()=>{
     const option=document.createElement("option");option.value=s.id;option.textContent=s.label;option.dataset.legacy="true";select.append(option);
   }
   select.value=s.id;$("hero-baseline").textContent=`${number(s.baseline_days,1)} ngày`;
+  const clarifier=$("coadd-clarifier"),title=$("coadd-clarifier-title"),copy=$("coadd-clarifier-copy");
+  if(s.kind!=="coadd") {clarifier.hidden=true;return;}
+  clarifier.hidden=false;
+  const count=epoch=>s[epoch].inputs?.length??0;
+  const shared=(a,b,epoch)=>{
+    const ids=new Set((a[epoch].inputs||[]).map(input=>input.obs_id).filter(Boolean));
+    return (b[epoch].inputs||[]).filter(input=>ids.has(input.obs_id)).length;
+  };
+  const strict=state.manifest?.scenes.find(scene=>scene.id==="coadd-gaia-strict");
+  const broad=state.manifest?.scenes.find(scene=>scene.id==="coadd-gaia-broad");
+  const perEpoch=count("before")===count("after")?`${count("before")} ảnh nguồn / epoch`:`${count("before")} ảnh trước, ${count("after")} ảnh sau`;
+  title.textContent=`${perEpoch} · ${s.id.includes("strict")?"phổ chặt":"phổ rộng"}`;
+  if(strict&&broad) {
+    const beforeShared=shared(strict,broad,"before"),afterShared=shared(strict,broad,"after");
+    const common=beforeShared===afterShared?`${beforeShared} ảnh nguồn mỗi epoch`:`${beforeShared} ảnh trước và ${afterShared} ảnh sau`;
+    const addedBefore=Math.max(0,(broad.before.inputs?.length??0)-beforeShared),addedAfter=Math.max(0,(broad.after.inputs?.length??0)-afterShared);
+    const added=addedBefore===addedAfter?`${addedBefore} ảnh mỗi epoch`:`${addedBefore} ảnh trước và ${addedAfter} ảnh sau`;
+    const shortBaseline=Math.round((strict.baseline_days+broad.baseline_days)/2);
+    copy.textContent=`Cả hai cấu hình đều so sánh hai epoch cách khoảng ${shortBaseline} ngày. Bộ 2 ảnh và bộ 10 ảnh dùng chung ${common}; bộ rộng thêm ${added}. Vì phần lớn đầu vào giống nhau, thumbnail có thể trông gần nhau. 2/10 là số ảnh nguồn cộng trong mỗi epoch, không phải số thời điểm.`;
+  } else {
+    copy.textContent="Số ảnh nguồn được cộng trong mỗi epoch; cả bộ vẫn so sánh hai thời điểm. Xem dữ liệu gốc để kiểm tra từng ảnh đầu vào.";
+  }
 });
 $("privacy-open").addEventListener("click",()=>{
   $("evidence-content").innerHTML=`<h3>Nhận xét của phiên trình duyệt này</h3><p>Nút Lưu nhận xét ghi vào MongoDB khi máy chủ sẵn sàng. Cookie HttpOnly xác định phiên; không có tài khoản hoặc đồng bộ giữa thiết bị. Phiên khác không xem được nhận xét của bạn.</p><p>Nhận xét hết hạn sau 180 ngày. Bạn có thể xóa từng nhận xét hoặc xuất JSON. Nếu API lỗi, bản cục bộ vẫn được giữ và giao diện báo “Chưa đồng bộ”. Dữ liệu cũ trong trình duyệt không tự được gửi lên máy chủ.</p>`;

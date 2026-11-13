@@ -1,6 +1,6 @@
 # Đối chiếu đề Planet X and SPHEREx với bản sandbox
 
-> Cập nhật: 13/11/2026. Đối chiếu trang challenge chính thức, hướng dẫn archive IRSA hiện hành và mã nguồn trong repo.
+> Cập nhật: 14/11/2026. Đối chiếu trang challenge chính thức, hướng dẫn archive IRSA hiện hành, coverage truy vấn live và mã nguồn sandbox.
 
 ## Câu trả lời ngắn: đề yêu cầu chuỗi thời gian
 
@@ -8,13 +8,27 @@
 
 ## Bảng đối chiếu
 
-| Yêu cầu | Repo trước sandbox | Trạng thái trong sandbox | Còn cần làm |
+| Yêu cầu đề bài | Bằng chứng trong sandbox | Trạng thái | Còn cần làm |
 | --- | --- | --- | --- |
-| Công cụ web công khai để xem ảnh SPHEREx | Có giao diện web, truy vấn IRSA và cutout ảnh thật | Có | Sau deploy cần kiểm tra công khai và API ở project mới |
-| Nhập RA/Dec cho vùng trời | Có, nhận độ thập phân hoặc tọa độ giờ/phút/giây | Có | Kiểm tra lại năm mục tiêu mẫu với release hiện hành |
-| Chuỗi nhiều epoch như video | Chỉ có duyệt từng ảnh, giữ A/B và nhấp nháy hai ảnh | Đã thêm phát chuỗi theo thời gian, tốc độ chậm/vừa/nhanh, tự tải từng frame và lặp chuỗi | Cần chạy thử live trên các mục tiêu có độ phủ đủ dày; chưa làm đăng ký sao hoặc fit chuyển động |
-| Thử trên Barnard’s Star, Epsilon Indi B, WISE 0855, RW Aurigae, R Draconis | Có preset tọa độ cho cả năm | Có | Preset tọa độ chưa chứng minh archive có đủ ảnh ở release/detector đã chọn; bổ sung bảng tình trạng độ phủ và bộ mẫu có dữ liệu thật |
-| Cập nhật được khi archive có release mới | Có chọn release nhưng mặc định QR2 | Mặc định QR3, thêm DR1; API tạo collection theo release | Bổ sung kiểm tra định kỳ release/metadata; không hard-code giả định năm dữ liệu |
+| Công cụ web công khai xem ảnh SPHEREx | `web/explorer.js` truy vấn IRSA; `web/api/frame.py` dựng cutout | Có; lỗi header FLAGS đã sửa trong mã, chờ kiểm tra deployment | Xác nhận ảnh QR3 và DR1 trả PNG trên production sandbox |
+| Nhập RA/Dec của vùng trời | `web/explorer.js` nhận độ, giờ/phút/giây và có năm preset | Đáp ứng; preset WISE dùng tọa độ nêu trong đề | Kiểm tra live frame sau bản sửa API |
+| Xem chuỗi nhiều epoch như video | Kết quả xếp theo MJD; player tải tuần tự, dừng được, có thể giữ A/B | Đáp ứng thao tác xem; chưa chứng minh chuyển động | Thiếu đăng ký astrometry theo sao nền và fit quỹ đạo ứng viên |
+| Thử trên 5 mục tiêu của đề | Năm preset và coverage IRSA ở bảng dưới | Một phần: bốn mục tiêu có QR3; WISE có DR1 | Coverage QR3 của WISE tại tọa độ đề trống; CTA cho phép thử DR1; xác nhận frame sau deploy |
+| Theo kịp release archive | Chọn QR3, DR1; API truy vấn collection theo release | Một phần: hai release hiện hành có thể tìm kiếm | Chưa có tự động phát hiện thay đổi collection/metadata |
+
+### Coverage truy vấn đã xác minh
+
+Ngày 14/11/2026, truy vấn `/api/observations` với trường nhìn 0,06°, detector D6 và không giới hạn ngày. Số dưới đây là số hàng có URL ảnh và thời gian quan sát; đây là coverage truy vấn, chưa tự chứng minh frame đã dựng thành công:
+
+| Mục tiêu | QR3 | DR1 | Ghi chú |
+| --- | ---: | ---: | --- |
+| Barnard’s Star | 21 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
+| Epsilon Indi B | 36 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
+| WISE 0855 | 0 | 45 | Dùng tọa độ chính thức của đề: RA 133,795129°, Dec −7,245147°; QR3 chưa có coverage ở vùng này |
+| RW Aurigae | 18 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
+| R Draconis | 21 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
+
+Lỗi dựng ảnh được tái hiện live trên cả QR3 và DR1: endpoint `/api/frame` trả `invalid_flag_layout` vì FLAGS không có thẻ header `MP_SOURCE` và `MP_FULLSAMPLE`. Theo bảng cờ IRSA, vị trí bit SOURCE=21 và FULLSAMPLE=12 vẫn xác định; các thẻ header chỉ mô tả lại layout. Bản sửa cho phép layout vắng hoàn toàn ở QR3/DR1, vẫn bắt buộc layout đúng ở QR2 và từ chối header thiếu một phần hoặc sai. Chưa đánh dấu lỗi này là đã sửa xong cho đến khi deployment mới trả PNG thành công trên cả hai release.
 
 ## Thay đổi dữ liệu quan trọng
 
@@ -54,11 +68,13 @@ Các mục trên là **gợi ý tùy chọn**, không phải điều kiện cố
 
 ## Giới hạn chưa được chứng minh
 
-Tại checkpoint này, chưa có bằng chứng rằng cả năm mục tiêu đều có đủ frame DR1/QR3 để phát chuỗi hữu ích. Mã đặt frame lên lưới WCS TAN chung nhưng chưa fit hiệu chỉnh astrometry giữa ảnh, chưa đồng bộ PSF/background giữa release/epoch và chưa lập quỹ đạo. Trình phát là công cụ duyệt dữ liệu và phát hiện bằng mắt; mọi phát hiện cần phân tích thiên văn độc lập.
+Coverage đã đo cho năm mục tiêu ở một detector và FoV cụ thể; chưa kiểm tra mọi detector, FoV hay khoảng ngày. WISE cần DR1 còn bốn mục tiêu có coverage QR3 trong truy vấn này. Tại lúc viết, frame API của release mới đang chờ xác minh sau sửa. Mã đặt frame lên lưới WCS TAN chung nhưng không đồng nghĩa với đăng ký astrometry theo sao nền; chưa lập quỹ đạo. Trình phát hỗ trợ duyệt và so ảnh bằng mắt; mọi phát hiện cần phân tích thiên văn độc lập.
 
 ## Nguồn chính
 
 - [Challenge chính thức: Planet X and SPHEREx](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/)
 - [IRSA SPHEREx Data Access](https://irsa.ipac.caltech.edu/spherex-archive-documentation/spherex-data-access/)
 - [IRSA SPHEREx mission/archive tools](https://irsa.ipac.caltech.edu/Missions/spherex.html)
+- [IRSA SPHEREx Data Products](https://irsa.ipac.caltech.edu/spherex-archive-documentation/spherex-data-products/)
+- [IRSA SPHEREx flag definitions](https://irsa.ipac.caltech.edu/onlinehelp/spherex/spherex/sp.html)
 - [IRSA SPHEREx Mosaic tutorial](https://caltech-ipac.github.io/irsa-tutorials/spherex-mosaic/)

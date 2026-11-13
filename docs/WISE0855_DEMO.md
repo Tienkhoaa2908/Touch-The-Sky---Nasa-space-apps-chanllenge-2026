@@ -1,6 +1,6 @@
 # WISE 0855: bản demo dữ liệu thật
 
-Ngày thực hiện: 30/10/2026. [Mở demo trên máy phát triển](http://127.0.0.1:8766/).
+Ngày thực hiện: 30/10/2026. [Mở ứng dụng sandbox riêng](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#home).
 
 Đây là báo cáo baseline ảnh đơn. Bản mới đã cộng ảnh theo epoch và fit centroid độc lập: xem [kết quả cộng ảnh và astrometry](WISE0855_COADD.md). Những kết luận dưới đây áp dụng cho ba cặp ảnh đơn được giữ lại trong demo.
 

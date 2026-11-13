@@ -1,6 +1,6 @@
 # WISE 0855: cộng ảnh theo epoch và astrometry độc lập
 
-Ngày thực hiện: 30/10/2026. [Mở demo](http://127.0.0.1:8766/). Các số đầy đủ, covariance, observation ID, URL và hash nằm trong [results.json](../web/data/motion/results.json), [manifest web](../web/data/manifest.json) và evidence JSON của từng cấu hình.
+Ngày thực hiện: 30/10/2026. [Mở ứng dụng sandbox riêng](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#home). Các số đầy đủ, covariance, observation ID, URL và hash nằm trong [results.json](../web/data/motion/results.json), [manifest web](../web/data/manifest.json) và evidence JSON của từng cấu hình.
 
 Đây là báo cáo trước khi neo Gaia. Bước mở rộng trường sao đã hoàn thành; xem [kết quả Gaia mới và các giới hạn còn lại](WISE0855_GAIA.md). Các sản phẩm của bước này được giữ nguyên để so sánh.
 

@@ -1,6 +1,6 @@
 # WISE 0855: mở rộng trường sao và kiểm chứng với Gaia DR3
 
-Ngày thực hiện: 30/10/2026. [Demo đang chạy](http://127.0.0.1:8766/), [kết quả máy đọc và provenance](../web/data/gaia/results.json), [bản đồ sao](../web/data/gaia/map.json), [research và bibliography](GAIA_RESEARCH.md).
+Ngày thực hiện: 30/10/2026. [Mở ứng dụng sandbox riêng](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#home), [kết quả máy đọc và provenance](../web/data/gaia/results.json), [bản đồ sao](../web/data/gaia/map.json), [research và bibliography](GAIA_RESEARCH.md).
 
 ## Kết quả và ý nghĩa
 

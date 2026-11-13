@@ -44,6 +44,7 @@ function harness(options={}) {
       classList:{toggle(){}}, setAttribute(){}, removeAttribute(name){if(name==="href")this.href="";}, replaceChildren(){this.children=[];},
       append(...nodes){this.children.push(...nodes);},
       addEventListener(type,fn){this.handlers[type]=fn;},
+      requestSubmit(){return this.fire("submit");},
       fire(type){return this.handlers[type]?.({preventDefault(){}});}
     });
     return elements.get(id);
@@ -286,6 +287,19 @@ async function boundedUpstreamRetry() {
   assert.equal(find(h,"observations").length,1);
 }
 
+async function offersDr1WhenQr3HasNoCoverage(){
+  const h=harness(),qr3=h.element("explorer-form").fire("submit");await flush();
+  observations(find(h,"observations")[0],[]);await qr3;
+  assert.equal(h.element("explorer-try-dr1").hidden,false);
+  h.element("explorer-try-dr1").fire("click");await flush();
+  assert.equal(h.element("explorer-release").value,"dr1");
+  assert.equal(find(h,"observations").length,2);
+  assert.equal(find(h,"observations")[1].params.get("release"),"dr1");
+  assert.equal(find(h,"observations")[1].params.get("ra"),"350");
+  observations(find(h,"observations")[1],[]);await flush();
+  assert.equal(h.element("explorer-try-dr1").hidden,true);
+}
+
 async function main() {
   await noviceFailureRecoveryAndReload();
   await coordinateCases();
@@ -297,6 +311,7 @@ async function main() {
   await emptySearchClearsPreviousProvenance();
   await incompatibleMaskPoliciesCannotBeCompared();
   await boundedUpstreamRetry();
+  await offersDr1WhenQr3HasNoCoverage();
   await workflowPairSurvivesBlinkAndInvalidatesOnEdit();
   await notesStayWithTheirQueryAndPair();
   console.log("Explorer DOM and HTTP race cases passed");
