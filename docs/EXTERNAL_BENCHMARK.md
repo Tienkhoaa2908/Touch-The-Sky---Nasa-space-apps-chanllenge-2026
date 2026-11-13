@@ -80,7 +80,7 @@ Nguồn giả dùng **cùng ePSF gần nhất** với fitter, chưa thêm shot n
 
 ## Xem và tái tạo
 
-- [Web: benchmark mới](https://nosleepclub-nasa-spherex.vercel.app/#external-benchmark).
+- [Web: benchmark mới](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#external-benchmark).
 - [Summary JSON](../web/data/benchmark/summary.json), [Barnard](../web/data/benchmark/barnard.json), [RW Aur](../web/data/benchmark/rw-aur.json), [R Dra](../web/data/benchmark/r-dra.json).
 - FITS và phản hồi catalog thô ở `data/raw/benchmark/`, được bỏ qua Git; input manifest/hash đã được giữ trong protocol versioned.
 

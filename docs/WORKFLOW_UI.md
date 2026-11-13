@@ -1,7 +1,7 @@
 # Giao diện theo quy trình
 
 Giao diện xử lý một bộ dữ liệu tại một thời điểm, qua bốn màn hình.
-[Mở ứng dụng](https://nosleepclub-nasa-spherex.vercel.app/#home).
+[Mở ứng dụng](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#home).
 Đây là thay đổi giao diện và quản lý ngữ cảnh; không chạy lại phép đo khoa học.
 
 | Bước | Bộ mẫu WISE 0855 | Ảnh tìm tại IRSA |

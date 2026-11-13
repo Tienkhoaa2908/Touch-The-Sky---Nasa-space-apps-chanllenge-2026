@@ -6,7 +6,7 @@ làm ca nguồn mờ trên nền cong xấu hơn. Một draw qua toàn bộ sàn
 lệch **16,8″** so truth. Không đổi phép đo WISE, cấp covariance hiệu chuẩn,
 chọn model production hoặc mở 30 trường dành riêng.
 
-[Mở bảng và biểu đồ](https://nosleepclub-nasa-spherex.vercel.app/#neighbor-intervention)
+[Mở bảng và biểu đồ](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#neighbor-intervention)
 · [Protocol](NEIGHBOR_INTERVENTION_PROTOCOL.md)
 · [Design](../web/data/neighbor-intervention/design.json)
 · [Tóm tắt 53 KB](../web/data/neighbor-intervention/overview.json).

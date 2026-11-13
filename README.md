@@ -4,13 +4,13 @@ NoSleepClub · NASA Space Apps Challenge 2026 · [Planet X and SPHEREx](https://
 
 Web giúp so sánh ảnh SPHEREx theo thời gian, đánh dấu vùng sai khác và đưa cho con người kiểm tra.
 
-> Bản phát triển tách riêng từ repo nhóm [nosleepclub_nasa_spherex](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex). Mọi thử nghiệm challenge trong bản này không ghi ngược về repo nguồn. Xem [đối chiếu đề và khoảng trống](docs/CHALLENGE_GAP_AUDIT.md) trước khi mở rộng tính năng.
+> Sandbox này có repo, Vercel project và MongoDB Atlas riêng. Runtime, dữ liệu import và tính năng mới đều thuộc môi trường sandbox này. Xem [đối chiếu đề và khoảng trống](docs/CHALLENGE_GAP_AUDIT.md) trước khi mở rộng tính năng.
 
-**[Demo gốc](https://nosleepclub-nasa-spherex.vercel.app)** · [Khám phá tọa độ bản gốc](https://nosleepclub-nasa-spherex.vercel.app/#explore) · [Triển khai bản gốc](docs/DEPLOYMENT.md) · [Kiểm nghiệm mới](docs/SIGNAL_CONTROL_RESULTS.md).
+**[Mở demo sandbox](https://nosleepclub-nasa-spherex-sandbox.vercel.app)** · [Khám phá vùng trời](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#explore) · [Cấu hình triển khai](docs/DEPLOYMENT.md) · [Kiểm nghiệm](docs/SIGNAL_CONTROL_RESULTS.md).
 
 ## Giao diện theo quy trình
 
-**[Bắt đầu từ dữ liệu](https://nosleepclub-nasa-spherex.vercel.app/#home)** · [Luồng thao tác và giới hạn](docs/WORKFLOW_UI.md).
+**[Bắt đầu từ dữ liệu](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#home)** · [Luồng thao tác và giới hạn](docs/WORKFLOW_UI.md).
 
 Ứng dụng tách thành **Dữ liệu → So ảnh → Kiểm tra → Ghi nhận**, mỗi màn có một hành động chính và đường quay lại. Bỏ các đoạn chữ phụ lặp, giữ nhãn/đơn vị/cảnh báo cần cho quyết định; chi tiết nằm trong mục mở khi cần. Kho kiểm chứng có danh sách báo cáo riêng, không chen vào quy trình xử lý.
 
@@ -18,7 +18,7 @@ Bộ mẫu WISE và truy vấn IRSA giữ ngữ cảnh riêng. Residual không h
 
 ## Đối chứng tín hiệu, nguồn chồng và pha pixel
 
-**[Xem demo](https://nosleepclub-nasa-spherex.vercel.app/#signal-controls)** · [Kết quả, giới hạn và bước tiếp theo](docs/SIGNAL_CONTROL_RESULTS.md).
+**[Xem demo](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#signal-controls)** · [Kết quả, giới hạn và bước tiếp theo](docs/SIGNAL_CONTROL_RESULTS.md).
 
 Thiết kế `9894074` đã khóa và đẩy lên GitHub trước **640 lượt fit**: 192 không nhiễu, 384 có nhiễu Gaussian và 64 không nguồn. Hai hình học sao, một exposure đã mở; không phải trường trời mới. Đối chiếu ePSF gốc/hiệu chỉnh, hai họ nguồn giả, bốn pha pixel và nguồn chồng đã khai báo/bị bỏ sót. Toàn bộ 640 lượt hoàn tất và được kiểm toán riêng; đủ hai journal trong **10,05 MB gzip** tải theo yêu cầu.
 
@@ -32,7 +32,7 @@ Thiết kế `9894074` đã khóa và đẩy lên GitHub trước **640 lượt 
 
 **Mã nguồn riêng đã áp dụng [MIT](LICENSE)** theo lựa chọn của chủ repo ngày 31/10/2026. Font, ảnh Canva, dataset và dependency giữ điều kiện riêng trong [NOTICE](NOTICE.md).
 
-**[Xem bốn nhánh trên web](https://nosleepclub-nasa-spherex.vercel.app/#profile-landscape)** · [Kết quả, giới hạn và bước tiếp theo](docs/PROFILE_LANDSCAPE_RESULTS.md).
+**[Xem bốn nhánh trên web](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#profile-landscape)** · [Kết quả, giới hạn và bước tiếp theo](docs/PROFILE_LANDSCAPE_RESULTS.md).
 
 Thiết kế `704e3ef` khóa **14 sao × 2 ảnh đã mở × 2 ePSF × 2 bộ trọng số** trước khi lấy mẫu. **96/112 nhánh** có chẩn đoán; **16 nhánh thiếu đầu vào** của hai sao vẫn được giữ. Web cho đổi sao/ảnh, xem bốn bản đồ và tải đủ hai journal profile/kiểm toán trong **3,89 MB gzip**; không tự tải archive lớn.
 
@@ -44,7 +44,7 @@ API thêm log lỗi upstream bằng enum, không ghi URL, thông điệp excepti
 
 ## Hiệu chỉnh PSF và sai số chung — bước trước
 
-**[Xem demo](https://nosleepclub-nasa-spherex.vercel.app/#shape-validation)** · [Kết quả, giới hạn và bước tiếp theo](docs/SHAPE_REFERENCE_RESULTS.md).
+**[Xem demo](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#shape-validation)** · [Kết quả, giới hạn và bước tiếp theo](docs/SHAPE_REFERENCE_RESULTS.md).
 
 - Học ePSF từ **145/168** ô calibration, giữ 22 ô thiếu hỗ trợ và một ô từ chối số học. Cân bằng nguồn giảm đóng góp lớn nhất **50,70% → 12,87%**; hệ số được seal trước khi fit vị trí.
 - Fit vị trí hoàn tất **146/168** ô, nhưng **hai sao có nghiệm cạnh tranh cách nhau 1,89″ và 3,38″**. Gate chặn mô hình: **252 ô dành riêng chưa đánh giá**, gồm 56 ô primary. Chưa áp dụng hiệu chỉnh hoặc chuyển ngưỡng nhận nguồn cũ sang PSF mới.
@@ -56,7 +56,7 @@ Web tách ba bước học → gate calibration → đánh giá dành riêng; b�
 
 ## Goal production đang thực hiện — 0.10
 
-[Mở vùng trời](https://nosleepclub-nasa-spherex.vercel.app/#explore) · [Sao thật & nhận nguồn](https://nosleepclub-nasa-spherex.vercel.app/#reference-presence) · [20 tiêu chí nghiệm thu](docs/PRODUCTION_READINESS.md).
+[Mở vùng trời](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#explore) · [Sao thật & nhận nguồn](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#reference-presence) · [20 tiêu chí nghiệm thu](docs/PRODUCTION_READINESS.md).
 
 Luồng RA/Dec → metadata IRSA → cutout thật → so/nhấp nháy cùng thang hiển thị → xuất bằng chứng đã hoạt động. Năm mục tiêu của đề có hai cutout thật với nguồn, epoch và hash. Review khách riêng có ID ổn định, hết hạn, xóa theo ID, quota atomic và CI replica set thật; chưa có phân công chuyên gia hoặc chia sẻ nhận xét công khai.
 
@@ -85,7 +85,9 @@ Ngưỡng nhận nguồn **17,7038** được khóa trong Git sau 1.998 null cal
 
 **API review đạt baseline tải nhỏ:** [60/60 request](docs/REVIEW_LOAD_RESULTS.md), 12/12 phiên QA xác minh sạch; p95 GET **1,937 s**, POST **0,203 s**, DELETE **0,141 s**. Protocol `d7fd8f9` khóa trước đo trên production `8032493`, tối đa ba request đồng thời, cách đợt ít nhất sáu giây. Chưa chứng minh SLO, saturation, failover hoặc recovery production. [Runbook](docs/OPERATIONS.md) giữ cả lịch sử lỗi 502/504.
 
-**Bản public đã xác minh trước checkpoint này: [PR #12](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/pull/12), main `57e7bb1`.** [CI](docs/evidence/0.10/ci-pr12-595f9a8.json) chạy 528 ca Python (13 optional raw-cache/photutils skip), sáu ca Mongo replica set thật và sáu suite Node. [79 phản hồi public](docs/evidence/0.10/production-57e7bb1.json) xác minh 63 artifact theo Git, commit cả ba API và cleanup QA. Hai GET upstream lỗi 502 rồi thành công ở một retry phía verifier được giữ nguyên trong receipt; chưa xác định nguyên nhân. [Biên nhận phát hành](docs/SHAPE_REFERENCE_RELEASE.md) tách software verification và các gate khoa học chưa đạt. Lịch sử lỗi đóng gói/upstream vẫn nằm trong [runbook](docs/OPERATIONS.md).
+## Hạ tầng sandbox
+
+Repo riêng: [Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox](https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox). Project Vercel `nosleepclub-nasa-spherex-sandbox` dùng URL production ở trên; Atlas Free Plan `atlas-coral-fence` dùng database `nosleepclub_nasa_spherex_sandbox`. Secret `MONGODB_URI` chỉ được cấu hình trong Vercel cho Production và Preview, không lưu trong repo. Chi tiết ở [hướng dẫn triển khai](docs/DEPLOYMENT.md) và [quy trình dữ liệu công khai](docs/MONGODB_PUBLIC_DATA.md).
 
 Bước học ePSF và covariance baseline đã có kết quả ở checkpoint mới phía trên. Tiếp theo cần giải thích các nghiệm cạnh tranh, kiểm giữ tín hiệu và hoàn thiện covariance trước đánh giá ngoài. Khả năng giảm bias vẫn chưa được chứng minh. Chưa áp dụng gate mô phỏng này để xác nhận nguồn trong workspace. [30 tâm trường dành trước](docs/INDEPENDENT_FIELD_SELECTION.md) vẫn chưa query/đo: **12 calibration / 12 validation / 6 final holdout**. Khóa evaluator, power, miền hỗ trợ, gate và overlap trước khi mở.
 

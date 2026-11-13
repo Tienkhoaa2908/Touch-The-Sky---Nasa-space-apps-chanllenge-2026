@@ -2,7 +2,7 @@
 
 Hai phép thử đã hoàn tất, nhưng **chưa đủ để thay mô hình đo WISE 0855 hoặc cấp sai số chuyển động đã hiệu chuẩn**. Nội suy ePSF không cải thiện đồng đều các thước đo trên sao thật. Quy tắc nhận nguồn đạt điều kiện đã khóa ở mức 600 µJy trong mô phỏng có điều kiện; ở 300 µJy, tỷ lệ thu hồi còn rất thấp.
 
-[Mở báo cáo trên web](https://nosleepclub-nasa-spherex.vercel.app/#reference-presence). Tab **Sao thật** so vị trí với Gaia; tab **Có nguồn hay chỉ nhiễu?** hiển thị cả ca không có mục tiêu và ca có nguồn mô phỏng. Các bản gzip đầy đủ chỉ tải khi bấm vào liên kết.
+[Mở báo cáo trên web](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#reference-presence). Tab **Sao thật** so vị trí với Gaia; tab **Có nguồn hay chỉ nhiễu?** hiển thị cả ca không có mục tiêu và ca có nguồn mô phỏng. Các bản gzip đầy đủ chỉ tải khi bấm vào liên kết.
 
 ## Cấu hình được khóa trước phép thử
 

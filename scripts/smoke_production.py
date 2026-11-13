@@ -5,7 +5,7 @@ from pathlib import Path
 import requests
 import truststore
 
-URL='https://nosleepclub-nasa-spherex.vercel.app'
+URL='https://nosleepclub-nasa-spherex-sandbox.vercel.app'
 
 
 def main():

@@ -92,7 +92,7 @@ Các ví dụ này dùng để phát triển gate, không được tính như t�
 
 ## Sản phẩm
 
-- [Demo quality gate](https://nosleepclub-nasa-spherex.vercel.app/#quality-validation).
+- [Demo quality gate](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#quality-validation).
 - [Protocol khóa trước](../web/data/quality/protocol.json), [kết quả đánh giá](../web/data/quality/evaluation-summary.json), [payload UI và hash](../web/data/quality/overview.json).
 - [Kết quả phát triển](../web/data/quality/development-summary.json) giữ riêng với đánh giá mới.
 

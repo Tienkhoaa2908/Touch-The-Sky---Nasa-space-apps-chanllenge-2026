@@ -5,7 +5,7 @@ thông tin và hình dạng, nhưng phép thử vị trí trên calibration tìm
 cạnh tranh ở hai sao. Gate đã chặn đánh giá 252 ô còn lại. Nghiên cứu covariance
 riêng tái lập được bằng đại số độc lập, nhưng chưa hiệu chuẩn tổng sai số.
 
-[Mở demo](https://nosleepclub-nasa-spherex.vercel.app/#shape-validation) ·
+[Mở demo](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#shape-validation) ·
 [20 tiêu chí](PRODUCTION_READINESS.md) · [MIT](../LICENSE) · [NOTICE](../NOTICE.md).
 
 ## Ba bước được khóa trước khi chạy

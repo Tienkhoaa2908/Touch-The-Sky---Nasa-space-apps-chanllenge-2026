@@ -19,7 +19,7 @@ import requests
 import truststore
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'https://nosleepclub-nasa-spherex.vercel.app'
+BASE = 'https://nosleepclub-nasa-spherex-sandbox.vercel.app'
 COMMIT = '80324933bfab21a73a0a2e3f05c447b99f2a81d2'
 DESIGN = ROOT / 'docs/evidence/0.10/review-load-design.json'
 SOURCES = ('scripts/verify_review_load.py', 'tests/test_review_load.py', 'docs/REVIEW_LOAD_PROTOCOL.md')

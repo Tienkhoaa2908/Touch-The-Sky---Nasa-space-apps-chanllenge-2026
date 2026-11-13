@@ -8,17 +8,14 @@ Một ảnh chẩn đoán cục bộ bị ignore không thuộc danh mục phát
 `data/raw/`, FITS tải thô, ghi chú riêng, cookie hay các trường dành riêng.
 Các FITS/NPZ nhỏ vốn đã công khai trong `web/data/` vẫn được giữ nguyên hash.
 
-Sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, được kết nối
-chỉ với project Vercel `nosleepclub-nasa-spherex-sandbox`. Project demo gốc và
-database `nosleepclub_nasa_spherex` không được dùng làm nguồn ghi hoặc đích
-import. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
+Môi trường sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, kết nối duy nhất với project Vercel `nosleepclub-nasa-spherex-sandbox` và database `nosleepclub_nasa_spherex_sandbox`. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
 Ứng dụng dùng database `nosleepclub_nasa_spherex_sandbox` làm tên mặc định nếu
 `MONGODB_URI` không có database path; nếu URI có path thì PyMongo dùng tên được
 khai báo trong URI.
 Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte. Manifest có 127,5
 MB byte đã nén để truyền; dữ liệu base64 dự kiến khoảng 170 MB trước overhead
 BSON/index, dưới giới hạn 512 MB của gói free. Phải xác minh dung lượng thực tế
-sau import; không suy từ con số của database gốc sang cluster sandbox.
+sau import; cần kiểm tra trực tiếp dung lượng cluster sandbox sau import.
 
 MongoDB áp dụng giới hạn storage, connection, throughput và transfer cho M0;
 thêm cluster không tự tăng băng thông Vercel. Tài liệu hiện hành:
@@ -67,61 +64,29 @@ của reader không được nới lỏng; chưa coi lần cutover đầu là đ
 ## Nhập và khôi phục
 
 `build_data_manifest --write` chỉ đọc Git blob đã commit, nén deterministic,
-lưu phần tải trong ignored `data/raw/asset-migration/`. Source/hash gốc không
-bị sửa. Connector Atlas đã trả 413 cho lô khoảng 1,4 MB; không tính là đã nhập.
-Vì vậy dữ liệu lớn đi qua importer bị khóa bằng capability ngẫu nhiên riêng.
-`MONGODB_URI` là secret của project sandbox trên Vercel Production và Preview.
-Không tải giá trị URI ra máy, CI, log hay chat.
+và lưu các phần trong ignored `data/raw/asset-migration/`. Manifest ghim SHA-256
+và kích thước của từng chunk. Không đưa credential, cookie, review hay `data/raw/`
+vào gói nhập.
 
-`migrate_public_data --prepare` tạo capability cục bộ 32 byte ngẫu nhiên và
-permit chỉ có hash, manifest ID, issued/expiry (tối đa 45 phút). Operator dùng
-Atlas connector đặt đúng permit vào collection `public_asset_import_permits`
-của cluster sandbox. Import chỉ chạy trên Production, nhận payload ≤512 KiB có
-đúng SHA/size trong manifest, dùng insert-only. Không ghi đè chunk đang có.
-Trong repo sandbox này, `scripts/migrate_public_data.py` được ghim cứng vào
-`https://nosleepclub-nasa-spherex-sandbox.vercel.app`; không nhận URL tùy ý và
-không gửi dữ liệu đến deployment/repo gốc. `--upload` gửi qua TLS; mỗi lần chạy
-có receipt riêng, kể cả khi lỗi. Có thể chạy lại toàn bộ idempotently; không
-xóa receipt lỗi hoặc tính request lỗi là thành công.
+`migrate_public_data --prepare` tạo token ngẫu nhiên 32 byte cục bộ và một permit
+chứa hash token, manifest ID cùng thời điểm phát hành/hết hạn (tối đa 45 phút).
+Permit được đặt trong database `nosleepclub_nasa_spherex_sandbox`, collection
+`public_asset_import_permits`, trên Atlas Data Explorer. Importer gửi chunk qua
+TLS tới Production sandbox; endpoint chỉ chấp nhận đúng chunk đã ghim, tối đa
+512 KiB, và chỉ insert-only. Không hỗ trợ URL đích tùy ý.
 
-Sau khi hoàn tất, xóa đúng permit của migration bằng connector, kiểm POST bị
-từ chối, xóa capability cục bộ do migration tạo. Request đã qua kiểm tra permit
-có thể hoàn tất trước khi thu hồi; không thể dùng nó để viết byte ngoài manifest.
-Không có permit hợp lệ thì endpoint không nhận import. Không tự GC chunk;
-trước khi xóa version cũ phải đối chiếu mọi deployment cần rollback.
+Thời hạn 45 phút chỉ giới hạn quyền upload. Thu hồi permit và xóa token sẽ khóa
+endpoint nhập; chúng không xóa các chunk đã lưu. Chunk còn trong
+`public_asset_chunks` cho tới khi được xóa riêng hoặc cluster bị xóa, trong giới
+hạn dung lượng Atlas Free.
 
-Đường truyền local đã mất 41,312 giây cho một phần 512 KiB. Chủ repo đã cho
-phép khóa public-asset tạm `SPHEREX_PUBLIC_DATA_IMPORT` trong GitHub Actions;
-workflow chỉ chạy thủ công trên main và kiểm cả người khởi chạy/người bấm
-rerun đều là owner. Secret chỉ vào bước import, không vào artifact; Mongo URI
-không vào GitHub. Artifact chỉ giữ receipt import/reconciliation. Xóa Secret
-cùng permit sau khi hoàn tất; mode canonical chỉ đối soát, không dùng secret.
+Import sandbox đã xác nhận **426/426 chunk**, **127.478.741 byte**, không retry.
+Receipt importer: `data/raw/asset-migration/import-receipt-ced12fe23833466888205a64b627f82b.json`.
+Đối soát đọc lại **213/213 asset** từ Production và so từng byte giải nén cùng
+SHA-256 với Git; 607 HTTP requests gồm 213 redirect canonical và 394 phản hồi
+MongoDB thành công. Tập lưu là 127.478.741 byte; dữ liệu gốc là 212.215.160 byte.
+Receipt: `data/raw/asset-migration/reconciliation-sandbox-20261114.json`.
 
-Lượt import `41208174465` nhập đủ 426 phần; lượt đối soát đầu dừng ở NPZ vì
-CDN gzip thêm cho client đã quảng cáo gzip. Tệp vẫn được browser giải mã đúng;
-verifier cũ đã nhầm byte lưu với byte nén HTTP. Lượt đó được giữ nguyên. Verifier
-mới thương lượng identity cho sản phẩm identity và chunk, gzip cho sản phẩm
-gzip, đồng thời kiểm media type, encoding và byte thực nhận; không bỏ kiểm hash.
-
-Nếu import/reader chưa đạt, giữ static release. Nếu cutover có lỗi, rollback
-về release pha 1: dữ liệu vẫn có trong Git/CDN và review cũ vẫn dùng database
-ban đầu. Khi logical size vượt 70% hạn mức hoặc tải đo được gây nghẽn, đánh giá
-retention/versioning và storage cho binary trước khi khóa phân vùng nhiều cluster;
-không coi nhiều M0 là sharding hay high availability đã kiểm chứng.
-
-## UX được thử lại
-
-WISE và IRSA đi theo Dữ liệu → So ảnh → Kiểm tra → Ghi nhận. Danh sách IRSA
-được mở ngay sau metadata, kể cả khi ảnh đầu lỗi; bỏ qua quan sát không có URL,
-có nút Tải lại ảnh. Chỉ khi đủ hai ảnh đã tải mới cho qua Kiểm tra. Danh sách
-đánh dấu A/B, hiển thị ngày UTC; giữ khoảng ngày trong URL.
-
-Nháp được giữ trong sessionStorage cùng tab (tối đa 50, hết hạn 24 giờ), gắn
-analysis/selection hoặc query/A/B; không tự gửi lên máy chủ. Reload phải chọn
-lại đúng cặp IRSA mới khôi phục nháp. Đóng tab có thể mất nháp: xuất JSON để
-giữ. Xuất WISE chứa nhận xét đã lưu và nháp chưa lưu ở hai trường riêng, không
-âm thầm bỏ phần đang gõ. Lưu cục bộ không hứa tự đồng bộ.
-
-Các kiểm thử mô phỏng và browser của agent không thay thế thử với người mới
-thật. Kết quả vận hành/public và giới hạn còn lại được bổ sung trong receipt
-phát hành sau cutover; không coi tài liệu thiết kế là bằng chứng đã di chuyển.
+Sau khi thu hồi permit, kiểm tra importer bị từ chối; token cục bộ phải bị xóa.
+Giữ receipt bất biến trong cache ignored. Không tự động xóa chunk hoặc dọn dữ liệu
+cũ khi cần rollback.

@@ -6,7 +6,7 @@ exposure QR2 đã mở**: broad dùng 10 ảnh mỗi epoch, strict dùng hai ả
 epoch và là tập con của broad. Không có trường kiểm định mới được mở. Kết quả
 chưa chứng minh giảm bias, độ chính xác, coverage hay phát hiện thiên văn.
 
-[Demo tương tác](https://nosleepclub-nasa-spherex.vercel.app/#linked-flux)
+[Demo tương tác](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#linked-flux)
 cho đổi bộ ảnh, xem biểu đồ, đủ bảy vector và lý do chặn từng epoch.
 [Protocol](WISE_LINKED_PROTOCOL.md), [overview](../web/data/linked-flux/overview.json)
 và [28 attempt đầy đủ](../web/data/linked-flux/development.json) giữ nguồn,

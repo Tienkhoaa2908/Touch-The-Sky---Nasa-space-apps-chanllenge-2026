@@ -10,7 +10,7 @@ Phạm vi hiện tại là công cụ quan sát thăm dò, không phải xác nh
 
 ## Staging và production smoke
 
-Checkpoint 0.10 đã được merge qua [PR #1](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/pull/1) tại `63b1bd75cd7bbca52f1e33d332ece2855cf93756`, deployment `dpl_pHZ12WnQeRriKjmjezZPfA1rSPDF`. Smoke đầu tiên đạt 24 response checks: static hash theo Git blob, metadata/no-data/input, cutout thật và review MongoDB ổn định ID/expiry/isolation/ID-only deletion; nhận xét QA được kiểm tra xóa hết. Có một timeout IRSA 504 ở lần thử trước, truy vấn sau thành công; không diễn giải thành uptime/SLO. Verifier khi đó chưa commit nên đây là receipt vận hành ban đầu, chưa phải chuỗi tái lập đầy đủ.
+Môi trường production của repo này là https://nosleepclub-nasa-spherex-sandbox.vercel.app, dùng Atlas project `atlas-coral-fence` và database `nosleepclub_nasa_spherex_sandbox`. Verifier live trong repo phải giữ target sandbox; chỉ dùng dữ liệu QA riêng và xác minh cleanup trước khi kết thúc.
 
 `scripts/verify_production_milestone.py` bổ sung receipt bất biến cho cả pass/fail, không ghi cookie/nội dung note/ID review. Nó so byte từ commit Git, vì working copy Windows có thể dùng CRLF, và yêu cầu `X-App-Commit` của ba API trùng commit đang kiểm. Sau khi source verifier đã commit và đúng bản đó lên production, chạy `python -m scripts.verify_production_milestone --write-smoke`; lệnh tạo/đọc/xóa duy nhất một review QA trong phiên riêng. Mỗi upstream GET chỉ thử lại tối đa một lần với 502/504 và giữ mọi status. Không retry POST tự động. Receipt ở `data/raw/benchmark/production-smoke-*.json`; không ghi đè receipt đã có. Cần kiểm lại bản phát hành mới trước khi dùng nó làm bằng chứng nghiệm thu.
 
