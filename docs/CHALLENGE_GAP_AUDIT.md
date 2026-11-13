@@ -10,25 +10,25 @@
 
 | Yêu cầu đề bài | Bằng chứng trong sandbox | Trạng thái | Còn cần làm |
 | --- | --- | --- | --- |
-| Công cụ web công khai xem ảnh SPHEREx | `web/explorer.js` truy vấn IRSA; `web/api/frame.py` dựng cutout | Có; lỗi header FLAGS đã sửa trong mã, chờ kiểm tra deployment | Xác nhận ảnh QR3 và DR1 trả PNG trên production sandbox |
-| Nhập RA/Dec của vùng trời | `web/explorer.js` nhận độ, giờ/phút/giây và có năm preset | Đáp ứng; preset WISE dùng tọa độ nêu trong đề | Kiểm tra live frame sau bản sửa API |
+| Công cụ web công khai xem ảnh SPHEREx | `web/explorer.js` truy vấn IRSA; `web/api/frame.py` dựng cutout | Đáp ứng; endpoint live trả `200 image/png` cho QR3 và DR1 | Kiểm tra cả chuỗi theo thời gian, không chỉ frame đầu |
+| Nhập RA/Dec của vùng trời | `web/explorer.js` nhận độ, giờ/phút/giây và có năm preset | Đáp ứng; preset WISE dùng tọa độ nêu trong đề | Chưa xác minh mọi cú pháp tọa độ trên deployment |
 | Xem chuỗi nhiều epoch như video | Kết quả xếp theo MJD; player tải tuần tự, dừng được, có thể giữ A/B | Đáp ứng thao tác xem; chưa chứng minh chuyển động | Thiếu đăng ký astrometry theo sao nền và fit quỹ đạo ứng viên |
-| Thử trên 5 mục tiêu của đề | Năm preset và coverage IRSA ở bảng dưới | Một phần: bốn mục tiêu có QR3; WISE có DR1 | Coverage QR3 của WISE tại tọa độ đề trống; CTA cho phép thử DR1; xác nhận frame sau deploy |
+| Thử trên 5 mục tiêu của đề | Năm preset; coverage và frame live ở bảng dưới | Đáp ứng khả năng tải ảnh ở các release có coverage | QR3 không có dữ liệu WISE tại tọa độ đề; dùng DR1 qua nút chuyển release |
 | Theo kịp release archive | Chọn QR3, DR1; API truy vấn collection theo release | Một phần: hai release hiện hành có thể tìm kiếm | Chưa có tự động phát hiện thay đổi collection/metadata |
 
 ### Coverage truy vấn đã xác minh
 
 Ngày 14/11/2026, truy vấn `/api/observations` với trường nhìn 0,06°, detector D6 và không giới hạn ngày. Số dưới đây là số hàng có URL ảnh và thời gian quan sát; đây là coverage truy vấn, chưa tự chứng minh frame đã dựng thành công:
 
-| Mục tiêu | QR3 | DR1 | Ghi chú |
+| Mục tiêu | QR3 | DR1 | Kiểm tra frame đầu |
 | --- | ---: | ---: | --- |
-| Barnard’s Star | 21 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
-| Epsilon Indi B | 36 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
-| WISE 0855 | 0 | 45 | Dùng tọa độ chính thức của đề: RA 133,795129°, Dec −7,245147°; QR3 chưa có coverage ở vùng này |
-| RW Aurigae | 18 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
-| R Draconis | 21 | Chưa truy vấn | Có nhiều epoch QR3 để thử phát |
+| Barnard’s Star | 21 | Chưa truy vấn | QR3 `200 image/png` |
+| Epsilon Indi B | 36 | Chưa truy vấn | QR3 `200 image/png` |
+| WISE 0855 | 0 | 45 | DR1 `200 image/png`; dùng tọa độ đề RA 133,795129°, Dec −7,245147° |
+| RW Aurigae | 18 | Chưa truy vấn | QR3 `200 image/png` |
+| R Draconis | 21 | Chưa truy vấn | QR3 `200 image/png` |
 
-Lỗi dựng ảnh được tái hiện live trên cả QR3 và DR1: endpoint `/api/frame` trả `invalid_flag_layout` vì FLAGS không có thẻ header `MP_SOURCE` và `MP_FULLSAMPLE`. Theo bảng cờ IRSA, vị trí bit SOURCE=21 và FULLSAMPLE=12 vẫn xác định; các thẻ header chỉ mô tả lại layout. Bản sửa cho phép layout vắng hoàn toàn ở QR3/DR1, vẫn bắt buộc layout đúng ở QR2 và từ chối header thiếu một phần hoặc sai. Chưa đánh dấu lỗi này là đã sửa xong cho đến khi deployment mới trả PNG thành công trên cả hai release.
+Lỗi dựng ảnh từng trả `invalid_flag_layout` trên cả QR3 và DR1 do FLAGS thiếu thẻ header mô tả layout. Mã đã được sửa theo bit assignment chính thức của IRSA: layout vắng hoàn toàn được chấp nhận ở QR3/DR1; QR2 vẫn yêu cầu layout đúng, và header thiếu một phần hoặc sai bị từ chối. Deployment `6a69dda` đã trả `200 image/png` cho một frame ở cả năm mục tiêu (WISE qua DR1, bốn mục tiêu còn lại qua QR3). Đây xác nhận đường đi dựng frame đầu; chưa phải kiểm thử toàn bộ ảnh trong mỗi chuỗi.
 
 ## Thay đổi dữ liệu quan trọng
 
@@ -60,7 +60,7 @@ Các mục trên là **gợi ý tùy chọn**, không phải điều kiện cố
 
 ## Hướng mở rộng hợp lý theo thứ tự
 
-1. **Bộ mẫu có kiểm chứng độ phủ**: truy vấn DR1/QR3 cho từng mục tiêu, chọn detector và khoảng thời gian có tối thiểu vài epoch; lưu query provenance và hiện rõ mục tiêu nào chưa có coverage. Đây là cách kiểm tra phần “test on” đáng tin hơn việc chỉ có preset.
+1. **Kiểm tra chuỗi đầy đủ trên năm mục tiêu**: phát nhiều epoch đến cuối chuỗi, ghi frame lỗi, khoảng thời gian và query provenance. Mỗi mục tiêu hiện mới có kiểm tra frame đầu; cần xác minh luồng xem toàn bộ chuỗi.
 2. **Đăng ký ảnh và chuyển động ứng viên**: căn theo nguồn nền đứng yên, đo centroid qua nhiều frame, ước lượng sai số và hiển thị quỹ đạo ứng viên. Tách rõ ảnh thử nghiệm với kiểm định WCS/PSF/noise để tránh nhầm sai số căn chỉnh thành chuyển động.
 3. **Đường cong sáng cho RW Aurigae và R Draconis**: đo thông lượng nhất quán theo aperture/PSF qua epoch và hiển thị sai số; cần xử lý blending, chất lượng frame và hiệu chuẩn trước khi đưa ra kết luận về biến quang.
 4. **So sánh đa detector/phổ**: xây dựng cube hoặc phổ theo nguồn, kèm bandpass, thời gian và cờ chất lượng; không chỉ đổi detector rồi ghép pixel có đáp ứng khác nhau.
@@ -68,7 +68,7 @@ Các mục trên là **gợi ý tùy chọn**, không phải điều kiện cố
 
 ## Giới hạn chưa được chứng minh
 
-Coverage đã đo cho năm mục tiêu ở một detector và FoV cụ thể; chưa kiểm tra mọi detector, FoV hay khoảng ngày. WISE cần DR1 còn bốn mục tiêu có coverage QR3 trong truy vấn này. Tại lúc viết, frame API của release mới đang chờ xác minh sau sửa. Mã đặt frame lên lưới WCS TAN chung nhưng không đồng nghĩa với đăng ký astrometry theo sao nền; chưa lập quỹ đạo. Trình phát hỗ trợ duyệt và so ảnh bằng mắt; mọi phát hiện cần phân tích thiên văn độc lập.
+Coverage và một frame live đã kiểm tra cho năm mục tiêu ở D6 và FoV 0,06°; chưa kiểm tra mọi detector, FoV, khoảng ngày hoặc tất cả frame trong chuỗi. WISE cần DR1 còn bốn mục tiêu có coverage QR3 trong truy vấn này. Mã đặt frame lên lưới WCS TAN chung nhưng không đồng nghĩa với đăng ký astrometry theo sao nền; chưa lập quỹ đạo. Trình phát hỗ trợ duyệt và so ảnh bằng mắt; mọi phát hiện cần phân tích thiên văn độc lập.
 
 ## Nguồn chính
 

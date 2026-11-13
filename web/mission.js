@@ -52,7 +52,8 @@ document.addEventListener("scene:loaded",()=>{
     const addedBefore=Math.max(0,(broad.before.inputs?.length??0)-beforeShared),addedAfter=Math.max(0,(broad.after.inputs?.length??0)-afterShared);
     const added=addedBefore===addedAfter?`${addedBefore} ảnh mỗi epoch`:`${addedBefore} ảnh trước và ${addedAfter} ảnh sau`;
     const shortBaseline=Math.round((strict.baseline_days+broad.baseline_days)/2);
-    copy.textContent=`Cả hai cấu hình đều so sánh hai epoch cách khoảng ${shortBaseline} ngày. Bộ 2 ảnh và bộ 10 ảnh dùng chung ${common}; bộ rộng thêm ${added}. Vì phần lớn đầu vào giống nhau, thumbnail có thể trông gần nhau. 2/10 là số ảnh nguồn cộng trong mỗi epoch, không phải số thời điểm.`;
+    const spectralNote=s.id.includes("strict")?"Phổ chặt ghép các dải có bước sóng gần nhau hơn.":"Phổ rộng cho phép ghép các dải cách bước sóng nhau xa hơn.";
+    copy.textContent=`${spectralNote} Cả hai cấu hình đều so sánh hai epoch cách khoảng ${shortBaseline} ngày. Bộ 2 ảnh và bộ 10 ảnh dùng chung ${common}; bộ rộng thêm ${added}. Vì phần lớn đầu vào giống nhau, thumbnail có thể trông gần nhau. 2/10 là số ảnh nguồn cộng trong mỗi epoch, không phải số thời điểm.`;
   } else {
     copy.textContent="Số ảnh nguồn được cộng trong mỗi epoch; cả bộ vẫn so sánh hai thời điểm. Xem dữ liệu gốc để kiểm tra từng ảnh đầu vào.";
   }
