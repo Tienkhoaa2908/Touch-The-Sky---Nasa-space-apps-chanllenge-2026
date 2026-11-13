@@ -13,6 +13,7 @@ BURST_LIMIT = 8
 BURST_SECONDS = 1
 MAX_BURST_KEYS = 4096
 MAX_LOCAL_KEYS = 8192
+DEFAULT_DATABASE_NAME = 'nosleepclub_nasa_spherex_sandbox'
 _lock = threading.Lock()
 _bursts = OrderedDict()
 _counts = {}
@@ -57,8 +58,10 @@ def hashed(value):
 def _mongo_diagnostic(exc):
     # Log only a fixed category; driver messages can include sensitive connection data.
     name = type(exc).__name__
-    if name in {'ConfigurationError', 'InvalidURI'}:
-        return 'mongo_configuration_error'
+    if name == 'InvalidURI':
+        return 'mongo_invalid_uri'
+    if name == 'ConfigurationError':
+        return 'mongo_database_configuration_error'
     if name == 'ServerSelectionTimeoutError':
         return 'mongo_server_selection_timeout'
     if name == 'AuthenticationFailure':
@@ -77,7 +80,7 @@ def database():
     from pymongo import MongoClient
     db = MongoClient(os.environ['MONGODB_URI'], serverSelectionTimeoutMS=4000,
                      connectTimeoutMS=4000, socketTimeoutMS=5000,
-                     maxPoolSize=5, tz_aware=True).get_default_database()
+                     maxPoolSize=5, tz_aware=True).get_default_database(DEFAULT_DATABASE_NAME)
     db.api_limits.create_index('expires_at', expireAfterSeconds=0)
     return db
 

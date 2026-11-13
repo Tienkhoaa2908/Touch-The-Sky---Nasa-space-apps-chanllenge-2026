@@ -13,10 +13,12 @@ import time
 from urllib.parse import urlsplit
 
 try:
+    from api._access_control import DEFAULT_DATABASE_NAME
     from api._telemetry import emit_request, request_logger
 except ModuleNotFoundError as exc:
-    if exc.name not in ('api', 'api._telemetry'):
+    if exc.name not in ('api', 'api._access_control', 'api._telemetry'):
         raise
+    from web.api._access_control import DEFAULT_DATABASE_NAME
     from web.api._telemetry import emit_request, request_logger
 
 COOKIE = "__Host-spherex-review"
@@ -98,7 +100,7 @@ def database():
     from pymongo import MongoClient
     db = MongoClient(os.environ["MONGODB_URI"], serverSelectionTimeoutMS=4000,
                      connectTimeoutMS=4000, socketTimeoutMS=5000,
-                     maxPoolSize=5, tz_aware=True).get_default_database()
+                     maxPoolSize=5, tz_aware=True).get_default_database(DEFAULT_DATABASE_NAME)
     db.reviews.create_index([("owner", 1), ("key", 1)], unique=True)
     db.reviews.create_index("expires_at", expireAfterSeconds=0)
     db.limits.create_index("expires_at", expireAfterSeconds=0)

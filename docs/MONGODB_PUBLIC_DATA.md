@@ -12,6 +12,9 @@ Sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, được kết
 chỉ với project Vercel `nosleepclub-nasa-spherex-sandbox`. Project demo gốc và
 database `nosleepclub_nasa_spherex` không được dùng làm nguồn ghi hoặc đích
 import. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
+Ứng dụng dùng database `nosleepclub_nasa_spherex_sandbox` làm tên mặc định nếu
+`MONGODB_URI` không có database path; nếu URI có path thì PyMongo dùng tên được
+khai báo trong URI.
 Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte. Manifest có 127,5
 MB byte đã nén để truyền; dữ liệu base64 dự kiến khoảng 170 MB trước overhead
 BSON/index, dưới giới hạn 512 MB của gói free. Phải xác minh dung lượng thực tế
