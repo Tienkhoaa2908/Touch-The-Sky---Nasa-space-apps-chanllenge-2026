@@ -12,10 +12,10 @@ Sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, được kết
 chỉ với project Vercel `nosleepclub-nasa-spherex-sandbox`. Project demo gốc và
 database `nosleepclub_nasa_spherex` không được dùng làm nguồn ghi hoặc đích
 import. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
-Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte; kích thước đã
-đóng gói là khoảng 127 MB trước overhead, dưới giới hạn 512 MB của gói free.
-Phải xác minh dung lượng thực tế sau import; không suy từ con số của database
-gốc sang cluster sandbox.
+Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte. Manifest có 127,5
+MB byte đã nén để truyền; dữ liệu base64 dự kiến khoảng 170 MB trước overhead
+BSON/index, dưới giới hạn 512 MB của gói free. Phải xác minh dung lượng thực tế
+sau import; không suy từ con số của database gốc sang cluster sandbox.
 
 MongoDB áp dụng giới hạn storage, connection, throughput và transfer cho M0;
 thêm cluster không tự tăng băng thông Vercel. Tài liệu hiện hành:
