@@ -8,11 +8,14 @@ Một ảnh chẩn đoán cục bộ bị ignore không thuộc danh mục phát
 `data/raw/`, FITS tải thô, ghi chú riêng, cookie hay các trường dành riêng.
 Các FITS/NPZ nhỏ vốn đã công khai trong `web/data/` vẫn được giữ nguyên hash.
 
-Cluster M0 `nosleepclub-spherex`, project `NoSleepClub_NASA_SPHEREx`, database
-`nosleepclub_nasa_spherex` được dùng tiếp. Trước import, `dbStats` ghi 34 byte
-logical data, 126.976 byte storage và 249.856 byte index. Chunk giữ dạng base64
-để phép chuyển qua connector/HTTP không đổi byte; khoảng 170 MB logical trước
-overhead vẫn nằm trong hạn mức 512 MB. Chưa có bằng chứng cần thêm cluster.
+Sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, được kết nối
+chỉ với project Vercel `nosleepclub-nasa-spherex-sandbox`. Project demo gốc và
+database `nosleepclub_nasa_spherex` không được dùng làm nguồn ghi hoặc đích
+import. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
+Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte; kích thước đã
+đóng gói là khoảng 127 MB trước overhead, dưới giới hạn 512 MB của gói free.
+Phải xác minh dung lượng thực tế sau import; không suy từ con số của database
+gốc sang cluster sandbox.
 
 MongoDB áp dụng giới hạn storage, connection, throughput và transfer cho M0;
 thêm cluster không tự tăng băng thông Vercel. Tài liệu hiện hành:
@@ -64,15 +67,19 @@ của reader không được nới lỏng; chưa coi lần cutover đầu là đ
 lưu phần tải trong ignored `data/raw/asset-migration/`. Source/hash gốc không
 bị sửa. Connector Atlas đã trả 413 cho lô khoảng 1,4 MB; không tính là đã nhập.
 Vì vậy dữ liệu lớn đi qua importer bị khóa bằng capability ngẫu nhiên riêng.
-Mongo URI hiện có chỉ ở production Vercel, không tải ra máy/CI/preview.
+`MONGODB_URI` là secret của project sandbox trên Vercel Production và Preview.
+Không tải giá trị URI ra máy, CI, log hay chat.
 
 `migrate_public_data --prepare` tạo capability cục bộ 32 byte ngẫu nhiên và
 permit chỉ có hash, manifest ID, issued/expiry (tối đa 45 phút). Operator dùng
-Atlas connector đặt đúng permit vào `public_asset_import_permits`. Import chỉ
-chạy production, nhận payload ≤512 KiB có đúng SHA/size trong manifest, dùng
-insert-only. Không ghi đè chunk đang có. Dùng `--upload` gửi đến domain production
-cố định qua TLS; mỗi lần chạy có receipt riêng, kể cả khi lỗi. Có thể chạy lại
-toàn bộ idempotently; không xóa receipt lỗi hoặc tính request lỗi là thành công.
+Atlas connector đặt đúng permit vào collection `public_asset_import_permits`
+của cluster sandbox. Import chỉ chạy trên Production, nhận payload ≤512 KiB có
+đúng SHA/size trong manifest, dùng insert-only. Không ghi đè chunk đang có.
+Trong repo sandbox này, `scripts/migrate_public_data.py` được ghim cứng vào
+`https://nosleepclub-nasa-spherex-sandbox.vercel.app`; không nhận URL tùy ý và
+không gửi dữ liệu đến deployment/repo gốc. `--upload` gửi qua TLS; mỗi lần chạy
+có receipt riêng, kể cả khi lỗi. Có thể chạy lại toàn bộ idempotently; không
+xóa receipt lỗi hoặc tính request lỗi là thành công.
 
 Sau khi hoàn tất, xóa đúng permit của migration bằng connector, kiểm POST bị
 từ chối, xóa capability cục bộ do migration tạo. Request đã qua kiểm tra permit
