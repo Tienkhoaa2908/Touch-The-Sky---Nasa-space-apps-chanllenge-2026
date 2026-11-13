@@ -6,7 +6,7 @@
     wise0855:[133.7601213914074,-7.242127941212259], barnard:[269.44626688537255,4.768222216475269],
     epsilon:[331.04583333,-56.78333333], rwaur:[76.95652603458332,30.401438173888888], rdra:[248.16761083294998,66.75497941722]
   };
-  let rows=[], query=null, provenance=null, current=-1, displayed=-1, reference=-1, generation=0, request=null, timer=null, range=null, maskPolicy=null, dirty=true;
+  let rows=[], query=null, provenance=null, current=-1, displayed=-1, reference=-1, generation=0, request=null, timer=null, playbackMode=null, playbackRun=0, range=null, maskPolicy=null, dirty=true;
   let frameQueue=Promise.resolve(), pendingFrames=new Map();
   const images=new Map();
   const noteDrafts=new Map();let noteKey=null;
@@ -24,7 +24,14 @@
     return value;
   }
   const displayMjd=v=>Number.isFinite(v)?new Date((v-40587)*86400000).toISOString().slice(0,16).replace("T"," ")+" UTC":"Không có ngày quan sát";
-  function stop() {if(timer){clearInterval(timer);if(images.has(current))draw(images.get(current),current);renderList();el("explorer-previous").disabled=current===0;el("explorer-next").disabled=current===rows.length-1;}timer=null;el("explorer-play").textContent="Nhấp nháy A / B";}
+  const sequenceIndices=()=>rows.map((row,index)=>({row,index})).filter(({row})=>row.access_url&&Number.isFinite(row.t_min_mjd)).map(({index})=>index);
+  function stop() {
+    const wasSeries=playbackMode==="series";
+    if(timer){clearInterval(timer);if(!images.has(current)&&images.has(displayed))current=displayed;if(images.has(current))draw(images.get(current),current);renderList();el("explorer-previous").disabled=current===0;el("explorer-next").disabled=current===rows.length-1;}
+    timer=null;playbackMode=null;playbackRun++;
+    el("explorer-play").textContent="Nhấp nháy A / B";el("explorer-series-play").textContent="Phát chuỗi";
+    if(wasSeries&&images.has(current))el("explorer-series-status").textContent=`Đã dừng tại ${displayMjd(rows[current]?.t_min_mjd)}.`;
+  }
   function context(){
     const ready=Boolean(!dirty&&current>=0&&images.has(current)&&(timer||displayed===current&&!el("explorer-image").hidden));
     return {ready,dirty,listed:!dirty&&rows.length>0,paired:ready&&reference>=0&&reference!==current&&images.has(reference),query:query?{ra:query.ra,dec:query.dec,release:query.release,det:query.det,fov:query.fov,from:query.from,to:query.to}:null,
@@ -34,10 +41,11 @@
   function notify(kind){if(typeof CustomEvent==="function")document.dispatchEvent(new CustomEvent("explorer:state",{detail:{kind,context:context()}}));}
   function dateSummary(){const a=el("explorer-from").value,b=el("explorer-to").value,fmt=v=>v.split("-").reverse().join("/");el("explorer-date-summary").textContent=a&&b?`Khoảng ngày · ${fmt(a)}–${fmt(b)}`:a||b?"Khoảng ngày · chưa đủ hai ngày":"Khoảng ngày · tùy chọn";}
   function setStatus(text,error=false) {el("explorer-status").textContent=text;el("explorer-status").classList.toggle("is-error",error);notify("status");}
-  function markDirty(){saveNote();dateSummary();dirty=true;stop();noteKey=null;el("explorer-note").value="";for(const id of["explorer-pin","explorer-play","explorer-export"])el(id).disabled=true;notify("dirty");}
+  function markDirty(){saveNote();dateSummary();dirty=true;stop();noteKey=null;el("explorer-note").value="";for(const id of["explorer-pin","explorer-play","explorer-series-play","explorer-export"])el(id).disabled=true;notify("dirty");}
   function apiError(response,code) {
     if(response.status===429){const retry=response.headers?.get("Retry-After");return `Đã đạt giới hạn tạm thời${retry&&/^\d{1,5}$/.test(retry)?`. Thử lại sau ${retry} giây`:". Hãy thử lại sau"}`;}
     if(code==="upstream_timeout")return "IRSA phản hồi quá chậm";
+    if(code==="release_not_searchable")return "IRSA không còn tìm kiếm QR2 qua SIA2. Chọn DR1 hoặc QR3.";
     if(response.status===503)return "Dịch vụ tạm chưa sẵn sàng";
     if(response.status===502)return "Chưa đọc được dữ liệu nguồn từ IRSA";
     return `Máy chủ chưa xử lý được yêu cầu (HTTP ${response.status})`;
@@ -58,7 +66,7 @@
   function resetDisplay() {
     el("explorer-image").hidden=true;el("explorer-image").removeAttribute("src");
     for(const id of ["explorer-frame-label","explorer-frame-meta","explorer-frame-hash"])el(id).textContent="";
-    for(const id of ["explorer-pin","explorer-play","explorer-export","explorer-previous","explorer-next","explorer-current"])el(id).disabled=true;
+    for(const id of ["explorer-pin","explorer-play","explorer-series-play","explorer-export","explorer-previous","explorer-next","explorer-current"])el(id).disabled=true;
     el("explorer-current").value="0";el("explorer-current").max="0";
     el("explorer-reference").textContent="Giữ một ảnh đối chiếu rồi chọn ảnh ở thời điểm khác.";
     el("explorer-download-fits").removeAttribute("href");el("explorer-download-fits").hidden=true;
@@ -67,7 +75,7 @@
   function inputQuery() {
     const ra=coordinate(el("explorer-ra").value,true),dec=coordinate(el("explorer-dec").value,false),fov=Number(el("explorer-fov").value),det=Number(el("explorer-detector").value);
     if(!Number.isFinite(fov)||fov<.02||fov>.12)throw new Error("Trường nhìn phải từ 0,02 đến 0,12 độ.");
-    if(!Number.isInteger(det)||det<1||det>6||!["qr2","qr3"].includes(el("explorer-release").value))throw new Error("Chọn detector và bản dữ liệu được hỗ trợ.");
+    if(!Number.isInteger(det)||det<1||det>6||!["dr1","qr2","qr3"].includes(el("explorer-release").value))throw new Error("Chọn detector và bản dữ liệu được hỗ trợ.");
     const p=new URLSearchParams({ra:ra.toString(),dec:dec.toString(),radius:(fov/2).toString(),release:el("explorer-release").value,detector:det.toString(),maxrec:"300",band_min_um:BANDS[det-1][0].toString(),band_max_um:BANDS[det-1][1].toString()});
     const start=el("explorer-from").value,end=el("explorer-to").value;
     if(Boolean(start)!==Boolean(end))throw new Error("Chọn cả ngày bắt đầu và kết thúc, hoặc bỏ trống cả hai.");
@@ -129,6 +137,8 @@
     el("explorer-download-fits").href=info.headers["x-frame-cutout-url"];
     el("explorer-download-fits").hidden=false;
     el("explorer-current").value=String(index);el("explorer-pin").disabled=false;el("explorer-export").disabled=false;
+    el("explorer-series-play").disabled=sequenceIndices().length<2;
+    el("explorer-play").disabled=reference<0||reference===index||!images.has(reference);
   }
   async function show(index) {
     if(!rows[index]||!query)return;if(dirty){setStatus("Cấu hình đã đổi. Tìm lại ảnh để tiếp tục.",true);return;}saveNote();stop();noteKey=null;el("explorer-note").value="";const seq=generation;current=index;renderList();
@@ -154,6 +164,8 @@
       const response=await fetchObservations(`/api/observations?${query.p}`,request.signal);const data=await response.json();if(!response.ok)throw new Error(apiError(response,data.error));if(seq!==generation)return;
       rows=data.observations.slice().sort((a,b)=>(a.t_min_mjd??Infinity)-(b.t_min_mjd??Infinity));provenance=data.provenance;
       el("explorer-results").hidden=false;el("explorer-count").textContent=`${rows.length} quan sát D${query.det} · ${query.release.toUpperCase()}`;
+      const playable=sequenceIndices().length;el("explorer-series-play").disabled=playable<2;
+      el("explorer-series-status").textContent=playable>=2?`${playable}/${rows.length} ảnh có URL và thời điểm để phát theo thứ tự thời gian.`:`Cần ít nhất 2 ảnh có URL và thời điểm quan sát để phát chuỗi (${playable}/${rows.length} hiện có).`;
       el("explorer-display").hidden=!rows.length;el("explorer-current").disabled=!rows.length;
       el("explorer-warning").textContent=data.truncated?"Kết quả bị cắt tại giới hạn IRSA. Thu hẹp khoảng ngày; danh sách này chưa chứng minh đầy đủ độ phủ.":"Danh sách theo truy vấn tại thời điểm hiện tại; archive có thể cập nhật.";
       el("explorer-upstream").href=provenance.query_url;el("explorer-current").max=String(Math.max(0,rows.length-1));renderList();
@@ -171,8 +183,30 @@
   el("explorer-pin").addEventListener("click",()=>{saveNote();stop();if(!context().ready)return;reference=displayed;restoreNote();renderList();el("explorer-reference").textContent=`Ảnh A: ${reference+1}. Chọn một ảnh khác làm B trong danh sách.`;el("explorer-play").disabled=true;el("explorer-export").disabled=true;notify("pin");});
   el("explorer-play").addEventListener("click",()=>{
     if(timer){stop();return;}if(reference<0||reference===current||!images.has(reference)||!images.has(current))return;
-    const a=reference,b=current;let index=a;draw(images.get(index),index);el("explorer-play").textContent="Dừng phát";
+    const a=reference,b=current;let index=a;playbackMode="blink";playbackRun++;draw(images.get(index),index);el("explorer-play").textContent="Dừng nhấp nháy";
     timer=setInterval(()=>{index=index===a?b:a;draw(images.get(index),index);},800);
+  });
+  el("explorer-series-play").addEventListener("click",()=>{
+    if(timer&&playbackMode==="series"){stop();return;}
+    if(timer)stop();const sequence=sequenceIndices();if(sequence.length<2)return;
+    const run=++playbackRun,seq=generation;let advancing=false;playbackMode="series";
+    el("explorer-series-play").textContent="Tạm dừng chuỗi";
+    const rate=Number(el("explorer-series-rate").value)||1000;
+    timer=setInterval(async()=>{
+      if(advancing||run!==playbackRun||playbackMode!=="series")return;advancing=true;
+      const position=sequence.indexOf(current),next=sequence[position<0?0:(position+1)%sequence.length];
+      saveNote();current=next;renderList();el("explorer-pin").disabled=true;el("explorer-export").disabled=true;
+      try {
+        const info=await load(next,seq);if(run!==playbackRun||playbackMode!=="series"||current!==next)return;
+        draw(info,next);restoreNote();const step=sequence.indexOf(next)+1;
+        el("explorer-series-status").textContent=`Đang phát ${step}/${sequence.length} · ${displayMjd(rows[next].t_min_mjd)}.`;
+        el("explorer-reference").textContent=reference>=0?`Đang phát chuỗi · ảnh A: ${reference+1}. Dừng để chọn ảnh hiện tại làm B.`:"Đang phát chuỗi theo thời gian. Dừng để giữ một ảnh làm A.";
+        notify("frame");
+      } catch(error) {
+        if(error.name!=="AbortError"&&run===playbackRun){setStatus(`Không tải được frame ${next+1}: ${error.message}. Chuỗi đã dừng.`,true);stop();}
+      } finally {advancing=false;}
+    },rate);
+    el("explorer-series-status").textContent=`Đang phát ${sequence.length} ảnh theo thứ tự thời gian · ${rate} ms mỗi ảnh.`;
   });
   el("explorer-export").addEventListener("click",()=>{
     const selected=context();if(!selected.ready||!selected.paired)return;

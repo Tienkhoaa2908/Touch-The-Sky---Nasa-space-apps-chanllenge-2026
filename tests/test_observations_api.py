@@ -47,11 +47,11 @@ def request(path, method='GET'):
 
 
 class ObservationsTest(unittest.TestCase):
-    def params(self, extra=''):
-        return api.parse_params('ra=350&dec=35&maxrec=500' + extra)
+    def params(self, extra='', release='qr2'):
+        return api.parse_params('ra=350&dec=35&maxrec=500&release=' + release + extra)
 
     def test_input_validation_and_exact_sia_query(self):
-        p = self.params('&radius=0.16&release=qr3&deep=1&detector=6&time_min_mjd=60000&time_max_mjd=61000&band_min_um=1&band_max_um=2')
+        p = self.params('&radius=0.16&deep=1&detector=6&time_min_mjd=60000&time_max_mjd=61000&band_min_um=1&band_max_um=2', release='qr3')
         q = parse_qs(urlsplit(api.upstream_url(p)).query)
         self.assertEqual(q['COLLECTION'], ['spherex_qr3_deep'])
         self.assertEqual(q['BAND'], ['1e-06 2e-06'])
@@ -62,6 +62,13 @@ class ObservationsTest(unittest.TestCase):
                       'ra=0&dec=0&band_min_um=1', 'ra=0&dec=0&url=https://evil.test', 'ra=12:34:56&dec=0'):
             with self.subTest(query=query), self.assertRaises(ValueError):
                 api.parse_params(query)
+        dr1 = api.parse_params('ra=350&dec=35&release=dr1')
+        self.assertEqual(parse_qs(urlsplit(api.upstream_url(dr1)).query)['COLLECTION'], ['spherex_dr1'])
+        self.assertEqual(api.parse_params('ra=350&dec=35')['release'], 'qr3')
+
+    def test_qr2_is_rejected_for_new_searches(self):
+        status, _, body = request('/api/observations?ra=350&dec=35&release=qr2')
+        self.assertEqual((status, body), (400, {'error': 'release_not_searchable'}))
 
     def test_parsing_real_fixture_and_sample(self):
         rows, truncated, count = api.parse_votable(SAMPLE, self.params())
@@ -78,14 +85,15 @@ class ObservationsTest(unittest.TestCase):
             self.assertFalse(truncated)
 
     def test_overflow_no_data_and_detector_filter(self):
-        overflow = SAMPLE.replace(b'</TABLE></RESOURCE>', b'</TABLE><INFO name="QUERY_STATUS" value="OVERFLOW"/></RESOURCE>')
+        qr3 = SAMPLE.replace(b'/qr2/', b'/qr3/').replace(b'spherex_qr2', b'spherex_qr3')
+        overflow = qr3.replace(b'</TABLE></RESOURCE>', b'</TABLE><INFO name="QUERY_STATUS" value="OVERFLOW"/></RESOURCE>')
         with patch.object(api, 'fetch', return_value=overflow):
             status, _, body = request('/api/observations?ra=350&dec=35&detector=6')
         self.assertEqual(status, 200)
         self.assertEqual((body['status'], body['returned_count'], body['upstream_count']), ('truncated', 0, 1))
         self.assertTrue(body['truncated'])
         self.assertEqual(len(body['provenance']['response_sha256']), 64)
-        with patch.object(api, 'fetch', return_value=SAMPLE):
+        with patch.object(api, 'fetch', return_value=qr3):
             self.assertEqual(request('/api/observations?ra=350&dec=35&detector=6')[2]['status'], 'no_data')
 
     def test_rejects_unsafe_urls_bad_schema_size_and_errors(self):

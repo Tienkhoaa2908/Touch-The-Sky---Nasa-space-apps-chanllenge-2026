@@ -95,6 +95,7 @@ class FrameTest(unittest.TestCase):
     def test_input_allowlist_and_limits(self):
         self.assertEqual(parameters()['size_px'], 3)
         self.assertLessEqual(parameters(fov_deg=.12)['size_px'], 192)
+        self.assertEqual(parameters(url=URL.replace('/qr2/', '/dr1/'))['url'], URL.replace('/qr2/', '/dr1/'))
         for extra in ({'url': URL.replace('irsa.ipac.caltech.edu', 'evil.example')},
                       {'url': URL + '?x=1'}, {'url': URL.replace('/qr2/', '/qr1/')},
                       {'url': URL.replace('/4/', '/5/')}, {'url': URL.replace('https:', 'http:')},

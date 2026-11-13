@@ -126,6 +126,9 @@
 .workflow-app #explorer-image { display:block; max-width:100%; max-height:560px; width:auto; height:auto; margin:auto; image-rendering:pixelated; }
 .workflow-app .explorer-controls { gap:10px; flex-wrap:wrap; }
 .workflow-app .explorer-controls button { min-height:44px; padding:12px; font-size:12px; border:1px solid #617895; border-radius:4px; }
+.workflow-app .explorer-controls label:has(#explorer-series-rate) { display:flex; align-items:center; gap:8px; font-size:12px; }
+.workflow-app #explorer-series-rate { margin:0; min-height:44px; }
+.workflow-app .explorer-series-status { margin:8px 0 14px; color:#c7dbf5; font-size:12px; line-height:1.8; }
 .workflow-app .explorer-frame-list { max-height:680px; }
 .workflow-app .explorer-frame-list button { padding:14px; }
 .workflow-app .explorer-frame-list button strong { font-size:12px; }

@@ -65,8 +65,8 @@ def parse_params(query):
     ra, dec, radius = number('ra'), number('dec'), number('radius', 0.05)
     if not 0 <= ra < 360 or not -90 <= dec <= 90 or not 0 < radius <= 0.16:
         raise ValueError('out_of_range')
-    release, deep = p.get('release', 'qr2'), p.get('deep', '0')
-    if release not in ('qr2', 'qr3') or deep not in ('0', '1'):
+    release, deep = p.get('release', 'qr3'), p.get('deep', '0')
+    if release not in ('dr1', 'qr2', 'qr3') or deep not in ('0', '1'):
         raise ValueError('invalid_parameters')
     detector = p.get('detector')
     if detector is not None and detector not in ('1', '2', '3', '4', '5', '6'):
@@ -269,6 +269,8 @@ class handler(BaseHTTPRequestHandler):
         stage = 'open'
         try:
             params = parse_params(urlsplit(self.path).query)
+            if params['release'] == 'qr2':
+                raise ValueError('release_not_searchable')
             guard('observations', self.headers, self.client_address)
             url = upstream_url(params)
             content = fetch(url)

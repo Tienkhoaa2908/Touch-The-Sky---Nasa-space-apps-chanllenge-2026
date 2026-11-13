@@ -60,7 +60,7 @@ function harness(options={}) {
     setTimeout:fn=>{fn();return 1;},Blob:class {constructor(parts){this.id="export";blobs.push(parts);}},
     CustomEvent:class {constructor(type,options={}){this.type=type;this.detail=options.detail;}}};
   for(const [id,value] of Object.entries({"explorer-ra":"350","explorer-dec":"35","explorer-fov":"0.06",
-    "explorer-detector":"6","explorer-release":"qr2","explorer-from":"","explorer-to":""}))element(id).value=value;
+    "explorer-detector":"6","explorer-release":"qr3","explorer-from":"","explorer-to":"","explorer-series-rate":"1000"}))element(id).value=value;
   vm.runInNewContext(fs.readFileSync("web/explorer.js","utf8"),context);
   return {element,calls,timers,blobs,events,context,api:context.window.SkyExplorer};
 }
@@ -143,6 +143,29 @@ async function serializedContrastAndBlink() {
   assert.equal(h.timers.size,0);
   h.element("explorer-pin").fire("click");
   assert.equal(h.element("explorer-reference").textContent.includes("Ảnh A: 1"),true);
+}
+
+async function playsChronologicalSeriesAndWraps(){
+  const h=harness(),pending=h.element("explorer-form").fire("submit");await flush();
+  const query=find(h,"observations")[0];
+  query.resolve({ok:true,json:async()=>({observations:[
+    {access_url:"https://irsa.ipac.caltech.edu/B.fits",t_min_mjd:60002,detector:6,obs_id:"B"},
+    {access_url:"https://irsa.ipac.caltech.edu/A.fits",t_min_mjd:60000,detector:6,obs_id:"A"},
+    {access_url:"https://irsa.ipac.caltech.edu/C.fits",t_min_mjd:60001,detector:6,obs_id:"C"}
+  ],provenance:{query_url:"https://irsa.ipac.caltech.edu/SIA"},truncated:false})});await flush();
+  frame(find(h,"frame")[0],"A");await pending;
+  assert.equal(h.element("explorer-series-play").disabled,false);
+  assert.equal(h.element("explorer-series-status").textContent.startsWith("3/3"),true);
+  h.element("explorer-series-play").fire("click");assert.equal(h.timers.size,1);
+  let tick=[...h.timers.values()][0]();await flush();
+  assert.equal(find(h,"frame")[1].params.get("url"),"https://irsa.ipac.caltech.edu/C.fits");
+  frame(find(h,"frame")[1],"C");await tick;assert.equal(h.element("explorer-image").src,"blob:C");
+  tick=[...h.timers.values()][0]();await flush();
+  assert.equal(find(h,"frame")[2].params.get("url"),"https://irsa.ipac.caltech.edu/B.fits");
+  frame(find(h,"frame")[2],"B");await tick;assert.equal(h.element("explorer-image").src,"blob:B");
+  tick=[...h.timers.values()][0]();await tick;assert.equal(h.element("explorer-image").src,"blob:A");
+  h.element("explorer-series-play").fire("click");assert.equal(h.timers.size,0);
+  assert.equal(h.element("explorer-series-status").textContent.startsWith("Đã dừng"),true);
 }
 
 async function workflowPairSurvivesBlinkAndInvalidatesOnEdit(){
@@ -267,6 +290,7 @@ async function main() {
   await noviceFailureRecoveryAndReload();
   await coordinateCases();
   await serializedContrastAndBlink();
+  await playsChronologicalSeriesAndWraps();
   await staleFailureCannotHideCachedFrame();
   await refusesInconsistentContrast();
   await changedSearchRejectsOldResult();

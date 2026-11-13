@@ -1,8 +1,10 @@
-# nosleepclub_nasa_spherex
+# NoSleepClub Sky Lab — sandbox
 
 NoSleepClub · NASA Space Apps Challenge 2026 · [Planet X and SPHEREx](https://www.spaceappschallenge.org/2026/challenges/planet-x-and-spherex/?tab=details).
 
 Web giúp so sánh ảnh SPHEREx theo thời gian, đánh dấu vùng sai khác và đưa cho con người kiểm tra.
+
+> Bản phát triển tách riêng từ repo nhóm [nosleepclub_nasa_spherex](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex). Mọi thử nghiệm challenge trong bản này không ghi ngược về repo nguồn. Xem [đối chiếu đề và khoảng trống](docs/CHALLENGE_GAP_AUDIT.md) trước khi mở rộng tính năng.
 
 **[Mở Sky Lab](https://nosleepclub-nasa-spherex.vercel.app)** · [Khám phá tọa độ](https://nosleepclub-nasa-spherex.vercel.app/#explore) · [Cách triển khai](docs/DEPLOYMENT.md) · [Kiểm nghiệm mới](docs/SIGNAL_CONTROL_RESULTS.md).
 

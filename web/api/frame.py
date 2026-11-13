@@ -41,7 +41,7 @@ FULLSAMPLE = 1 << 12
 FRAME_CONTRACT = '1.1'
 MASK_POLICY = 'source-only-allowlist-v2'
 logger = request_logger('frame_api')
-PATH = re.compile(r'^/ibe/data/spherex/(?P<release>qr[23])/level2/(?P<period>\d{4}W\d{2}_[0-9][A-Z])/(?P<version>l2b-v\d+-\d{4}-\d{3})/(?P<detector>[1-6])/level2_(?P=period)_(?P<exposure>\d{4}_[0-9])D(?P=detector)_spx_(?P=version)\.fits$')
+PATH = re.compile(r'^/ibe/data/spherex/(?P<release>dr1|qr[23])/level2/(?P<period>\d{4}W\d{2}_[0-9][A-Z])/(?P<version>l2b-v\d+-\d{4}-\d{3})/(?P<detector>[1-6])/level2_(?P=period)_(?P<exposure>\d{4}_[0-9])D(?P=detector)_spx_(?P=version)\.fits$')
 
 
 class FrameError(Exception):
