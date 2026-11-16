@@ -14,13 +14,16 @@ HARNESS = b'''<!doctype html><meta charset="utf-8"><meta name="viewport" content
 <script type="module">
 import {playGagooEntrance,cancelGagooEntrance,sampleGagooEntrance} from '/gagoo-entrance.js';
 window.api={playGagooEntrance,cancelGagooEntrance,sampleGagooEntrance};
-new MutationObserver(records=>{
+const sampleFrames=()=>{
   const canvas=document.querySelector('.gagoo-entrance-canvas');
-  if(!canvas)return;
-  const sample=()=>({...canvas.dataset,at:performance.now()-window.started});
-  if(records.some(record=>record.target===canvas))window.frameSamples?.push(sample());
-  if(records.some(record=>record.target.matches?.('dialog[data-stage="blinds"]')))window.blindsSample=sample();
-}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-actor-x','data-stage']});
+  if(canvas&&window.frameSamples){
+    const sample={...canvas.dataset,at:performance.now()-window.started};
+    window.frameSamples.push(sample);
+    if(canvas.closest('dialog[data-stage="blinds"]'))window.blindsSample??=sample;
+  }
+  requestAnimationFrame(sampleFrames);
+};
+requestAnimationFrame(sampleFrames);
 window.start=(options={})=>{
   window.done=null; window.covered=0; window.failure=null;
   window.frameSamples=[]; window.blindsSample=null;
