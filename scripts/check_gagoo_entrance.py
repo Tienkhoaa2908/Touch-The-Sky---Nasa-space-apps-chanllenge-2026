@@ -148,16 +148,17 @@ def main():
                 if name not in ['reduced', 'route-failure']:
                     expect(page.locator('.gagoo-entrance')).to_be_visible()
                 if name in ['full', 'mobile', 'mobile-small', 'ultrawide']:
-                    page.wait_for_function("() => document.querySelector('canvas')?.dataset.phase === 'contact'", polling=10)
-                    page.screenshot(path=str(output / f'{name}-contact.png'))
-                    occupancy = json.loads(page.locator('canvas').get_attribute('data-window-occupancy'))
+                    page.wait_for_function("() => window.frameSamples.some(sample => sample.phase === 'contact')", polling=10)
+                    contact = page.evaluate("() => window.frameSamples.find(sample => sample.phase === 'contact')")
+                    occupancy = json.loads(contact['windowOccupancy'])
                     assert occupancy['width'] > .75 and occupancy['height'] > .75, occupancy
-                    page.wait_for_function("() => document.querySelector('canvas')?.dataset.phase === 'slide'", polling=10)
-                    page.wait_for_timeout(500)
-                    assert float(page.locator('canvas').get_attribute('data-actor-x')) > .15
-                    page.screenshot(path=str(output / f'{name}-slide.png'))
-                    page.wait_for_function("() => document.querySelector('canvas')?.dataset.actorClear === 'true'", polling=10)
-                    page.screenshot(path=str(output / f'{name}-clear.png'))
+                    page.screenshot(path=str(output / f'{name}-contact.png'))
+                    page.wait_for_function("() => window.frameSamples.some(sample => sample.phase === 'slide')", polling=10)
+                    if page.locator('.gagoo-entrance').count():
+                        page.screenshot(path=str(output / f'{name}-slide.png'))
+                    page.wait_for_function("() => window.frameSamples.some(sample => sample.actorClear === 'true')", polling=10)
+                    if page.locator('.gagoo-entrance').count():
+                        page.screenshot(path=str(output / f'{name}-clear.png'))
                 elif name == 'skip':
                     page.get_by_role('button', name='Skip animation').click()
                 elif name == 'zero-canvas':
@@ -195,6 +196,9 @@ def main():
                     samples = page.evaluate('window.frameSamples')
                     held = [sample for sample in samples if sample.get('phase') in ['contact', 'slide', 'clear']]
                     assert len(held) > 10, 'The glass contact and slide must be rendered, not skipped'
+                    slide = [sample for sample in samples if sample.get('phase') == 'slide']
+                    assert len(slide) > 1, 'The character must remain in the slide phase across rendered frames'
+                    assert float(slide[-1]['actorX']) > float(slide[0]['actorX']), 'The character must move across the window during slide'
                     # Loose joint motion cannot move the helmet away from or through
                     # the window. Character translation is horizontal to the right.
                     assert all(abs(float(sample['frontSurfaceZ']) - 2.92) < 1e-5 for sample in held)
