@@ -12,9 +12,20 @@ import re
 import threading
 from urllib.parse import urljoin
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
 
 from scripts.browser_smoke import QuietHandler, ROOT
+
+
+def capture_screenshot(page, path):
+    for attempt in range(3):
+        try:
+            page.screenshot(path=str(path))
+            return
+        except PlaywrightError:
+            if attempt == 2:
+                raise
+            page.wait_for_timeout(250)
 
 
 @contextmanager
@@ -344,7 +355,7 @@ def fallback_case(browser, base, output):
         target = page.locator('#gagoo-target')
         expect(target).to_have_attribute('data-model', 'fallback')
         page.wait_for_function('() => document.querySelector("#gagoo-fallback").naturalWidth > 0')
-        page.screenshot(path=str(output / 'fallback-320.png'))
+        capture_screenshot(page, output / 'fallback-320.png')
         target.tap()
         expect(target).to_have_attribute('data-tap-preview', 'true')
         expect(page).to_have_url(re.compile(r'#orbit$'))
