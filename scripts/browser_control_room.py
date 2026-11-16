@@ -18,7 +18,9 @@ CORRECT_ANSWERS = [0, 1, 2, 0, 1, 2]
 
 
 def finish_lesson(page):
-    expect(page.locator('body')).to_have_attribute('data-game-state', 'tablet')
+    # Reaching the tablet includes an animated walk and pickup. Keep the
+    # explicit wait long enough for that real interaction to finish.
+    expect(page.locator('body')).to_have_attribute('data-game-state', 'tablet', timeout=20000)
     expect(page.locator('#room-lesson-next')).to_be_visible()
     bands = page.locator('#room-lesson-filter button[data-band]')
     expect(bands).to_have_count(3)
