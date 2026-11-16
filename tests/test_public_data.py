@@ -37,6 +37,9 @@ class Database:
 
 class PublicDataTest(unittest.TestCase):
     def setUp(self):
+        with data._lock:
+            data._cache.clear()
+            data._cache_size = 0
         self.raw = b'{"qualification":"synthetic control, no detection"}\n' * 10
         self.payload, self.encoding = package.encode(self.raw, '.json')
         self.digest = sha256(self.payload).hexdigest()
@@ -126,6 +129,9 @@ class PublicDataTest(unittest.TestCase):
         self.assertEqual(self.response('/api/data?path=reviews')['status'], 404)
         self.assertEqual(self.response('/api/data?path=data/control.json', method='POST')['status'], 405)
         self.db.public_asset_chunks.rows.clear()
+        with data._lock:
+            data._cache.clear()
+            data._cache_size = 0
         failed = self.response('/api/data?path=data/control.json')
         self.assertEqual(failed['status'], 503)
         self.assertEqual(failed['headers']['Cache-Control'], 'no-store')
@@ -160,7 +166,10 @@ class PublicDataTest(unittest.TestCase):
 
     def test_committed_manifest_retains_all_public_product_hashes(self):
         value = json.loads(package.MANIFEST.read_bytes())
-        self.assertEqual(value['asset_count'], 213)
+        paths = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', 'HEAD', '--', 'web/data'],
+                                        cwd=ROOT, text=True).splitlines()
+        self.assertEqual(value['asset_count'], len(paths))
+        self.assertEqual(set(value['assets']), {path.removeprefix('web/') for path in paths})
         for name, entry in value['assets'].items():
             # No private/raw products and all transport parts are below 4.5 MB.
             self.assertTrue(name.startswith('data/'))

@@ -31,36 +31,9 @@ document.addEventListener("scene:loaded",()=>{
   const select=$("scene-select"),s=state.scene;
   const custom=select.querySelector("[data-legacy]");if(custom)custom.remove();
   if(![...select.options].some(o=>o.value===s.id)) {
-    const option=document.createElement("option");option.value=s.id;option.textContent=s.label;option.dataset.legacy="true";select.append(option);
+    const option=document.createElement("option");option.value=s.id;option.textContent=sceneLabel(s);option.dataset.legacy="true";select.append(option);
   }
-  select.value=s.id;$("hero-baseline").textContent=`${number(s.baseline_days,1)} ngày`;
-  const clarifier=$("coadd-clarifier"),title=$("coadd-clarifier-title"),copy=$("coadd-clarifier-copy");
-  if(s.kind!=="coadd") {clarifier.hidden=true;return;}
-  clarifier.hidden=false;
-  const count=epoch=>s[epoch].inputs?.length??0;
-  const shared=(a,b,epoch)=>{
-    const ids=new Set((a[epoch].inputs||[]).map(input=>input.obs_id).filter(Boolean));
-    return (b[epoch].inputs||[]).filter(input=>ids.has(input.obs_id)).length;
-  };
-  const strict=state.manifest?.scenes.find(scene=>scene.id==="coadd-gaia-strict");
-  const broad=state.manifest?.scenes.find(scene=>scene.id==="coadd-gaia-broad");
-  const perEpoch=count("before")===count("after")?`${count("before")} ảnh nguồn / epoch`:`${count("before")} ảnh trước, ${count("after")} ảnh sau`;
-  title.textContent=`${perEpoch} · ${s.id.includes("strict")?"phổ chặt":"phổ rộng"}`;
-  if(strict&&broad) {
-    const beforeShared=shared(strict,broad,"before"),afterShared=shared(strict,broad,"after");
-    const common=beforeShared===afterShared?`${beforeShared} ảnh nguồn mỗi epoch`:`${beforeShared} ảnh trước và ${afterShared} ảnh sau`;
-    const addedBefore=Math.max(0,(broad.before.inputs?.length??0)-beforeShared),addedAfter=Math.max(0,(broad.after.inputs?.length??0)-afterShared);
-    const added=addedBefore===addedAfter?`${addedBefore} ảnh mỗi epoch`:`${addedBefore} ảnh trước và ${addedAfter} ảnh sau`;
-    const shortBaseline=Math.round((strict.baseline_days+broad.baseline_days)/2);
-    const spectralNote=s.id.includes("strict")?"Phổ chặt ghép các dải có bước sóng gần nhau hơn.":"Phổ rộng cho phép ghép các dải cách bước sóng nhau xa hơn.";
-    copy.textContent=`${spectralNote} Cả hai cấu hình đều so sánh hai epoch cách khoảng ${shortBaseline} ngày. Bộ 2 ảnh và bộ 10 ảnh dùng chung ${common}; bộ rộng thêm ${added}. Vì phần lớn đầu vào giống nhau, thumbnail có thể trông gần nhau. 2/10 là số ảnh nguồn cộng trong mỗi epoch, không phải số thời điểm.`;
-  } else {
-    copy.textContent="Số ảnh nguồn được cộng trong mỗi epoch; cả bộ vẫn so sánh hai thời điểm. Xem dữ liệu gốc để kiểm tra từng ảnh đầu vào.";
-  }
-});
-$("privacy-open").addEventListener("click",()=>{
-  $("evidence-content").innerHTML=`<h3>Nhận xét của phiên trình duyệt này</h3><p>Nút Lưu nhận xét ghi vào MongoDB khi máy chủ sẵn sàng. Cookie HttpOnly xác định phiên; không có tài khoản hoặc đồng bộ giữa thiết bị. Phiên khác không xem được nhận xét của bạn.</p><p>Nhận xét hết hạn sau 180 ngày. Bạn có thể xóa từng nhận xét hoặc xuất JSON. Nếu API lỗi, bản cục bộ vẫn được giữ và giao diện báo “Chưa đồng bộ”. Dữ liệu cũ trong trình duyệt không tự được gửi lên máy chủ.</p>`;
-  $("download-fits").href=state.scene?.fits||"data/manifest.json";$("evidence-dialog").showModal();
+  select.value=s.id;$("hero-baseline").textContent=`${number(s.baseline_days,1)} ${viewCopy("ngày","days")}`;
 });
 
 let releasePayloads=[];
@@ -95,7 +68,7 @@ async function setupRelease() {
 $("release-evidence").addEventListener("click",()=>{
   if(!releasePayloads.length)return;
   $("evidence-content").innerHTML=`<h3>30 vùng mới, cấu hình khóa trước</h3><p>Cấu hình 0.5.0 được khóa ở commit <code>581de33</code> trước khi fit mục tiêu và tiêm nguồn. 30 stamp tách nhau ít nhất 20 pixel lưới trời và cách các vị trí thử cũ ít nhất 20 pixel. Chỉ dùng hình học và mặt nạ hợp lệ để chọn vùng, không chọn theo kết quả phục hồi.</p><p>Catalog CatWISE2020: 5.078 nguồn truy vấn, 1.783 nguồn qua điều kiện IR; 508 nguồn lấy vị trí Gaia đã lan truyền. Nguồn còn lại dùng vị trí/chuyển động CatWISE với hiệu chỉnh tile chính thức. Cắt W2 ≤16, S/N ≥10, chi² ≤2, artifact 00 và chuyển động lớn; không dùng độ sáng catalog để buộc flux SPHEREx.</p><p>Ba mô hình: một nguồn/ePSF gần nhất; nhiều nguồn IR/ePSF gần nhất; nhiều nguồn IR/ePSF nội suy. Giữ cùng pixel, noise map và solver; chỉ fit centroid mục tiêu, với biên độ nguồn và mặt phẳng nền riêng từng exposure. Không buộc chuyển động theo dự báo ngoài.</p><p>Hai độ sáng × đứng yên/dịch chuyển × hai hình nguồn tiêm × 30 vùng. Tiêm bằng cả ePSF gần nhất và nội suy để kiểm tra mismatch. 1.440 phép phục hồi qua hai cấu hình phổ và ba mô hình, cộng bootstrap noise 128 lượt/epoch. Không thêm shot noise nguồn. 30 vùng đều ở cùng một trường, chia sẻ exposure: không phải 30 survey độc lập.</p><p>Bảng chính so RMS trên các lượt cùng fit hợp lệ; số fit hợp lệ và ellipse giữ mẫu số mọi lượt thử. Ngân sách ellipse ở phép thử chỉ bao gồm noise mô hình có điều kiện; còn thiếu sai số vị trí hàng xóm, ePSF, phổ và detector. Không dùng tỷ lệ này như xác suất phát hiện hay completeness.</p><p>QR3: SIA và TAP đều không tìm thấy ảnh tại tọa độ đã truy vấn. Vì vậy đây là kiểm tra độ phủ QR3/QR2, chưa phải so hai ảnh cùng exposure. Bản phân tích vẫn dùng QR2 với calibration ePSF chính thức; không giả lập ảnh QR3.</p><div class="evidence-table"><table><thead><tr><th>Phổ</th><th>Mô hình</th><th>Đông / Bắc</th><th>Độ dài</th><th>σ noise</th></tr></thead><tbody>${releasePayloads.map(p=>Object.entries(p.result.models).map(([name,m])=>`<tr><td>${p.result.spectral_configuration}</td><td>${name}</td><td>${number(m.east_arcsec,2)}″ / ${number(m.north_arcsec,2)}″</td><td>${number(m.displacement_arcsec,2)}″</td><td>${number(m.noise_radial_arcsec,2)}″</td></tr>`).join("")).join("")}</tbody></table></div><p>σ ở bảng là noise có điều kiện, không phải ngân sách hệ thống đầy đủ và không so trực tiếp với σ tổng bản Gaia 0.3.0. Thí nghiệm không tự thay số đo mặc định.</p><p><a href="data/release/protocol.json" download>Cấu hình, nguồn và hash đã khóa</a> · <a href="https://irsa.ipac.caltech.edu/data/WISE/CatWISE/gator_docs/catwise_colDescriptions.html" target="_blank" rel="noopener noreferrer">CatWISE: định nghĩa và hiệu chỉnh</a> · <a href="https://caltech-ipac.github.io/irsa-tutorials/spherex-psf/" target="_blank" rel="noopener noreferrer">ePSF chính thức</a></p>`;
-  $("evidence-content").insertAdjacentHTML("beforeend",`<p>RMS là độ lệch điển hình; nhỏ hơn là tốt hơn. Cặp hợp lệ là các lượt mà cả mô hình cũ và mới đều fit được. Vì mô hình mới cứu thêm một số fit trước đây chạm biên, xem cả RMS mọi fit mới và cột số fit, không chỉ RMS ghép cặp.</p><p>Frame căn chỉnh giữ nguyên bản Gaia 0.3.0; chưa fit lại sao tham chiếu với ePSF nội suy. Khoảng bootstrap theo vùng còn rộng: ví dụ phổ rộng, nguồn 0,5×, tiêm ePSF gần nhất, IR+nội suy giảm điểm ước lượng 36,8%, nhưng khoảng chẩn đoán 95% là −31,4% đến +64,2%. Chưa chứng minh cải thiện tổng quát.</p><p><a href="data/release/summary.json" download>So sánh ghép cặp và bootstrap theo vùng</a> · <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/QR3_CATWISE_VALIDATION.md" target="_blank" rel="noopener noreferrer">Báo cáo, cách tái tạo và bước tiếp theo</a></p>`);
+  $("evidence-content").insertAdjacentHTML("beforeend",`<p>RMS là độ lệch điển hình; nhỏ hơn là tốt hơn. Cặp hợp lệ là các lượt mà cả mô hình cũ và mới đều fit được. Vì mô hình mới cứu thêm một số fit trước đây chạm biên, xem cả RMS mọi fit mới và cột số fit, không chỉ RMS ghép cặp.</p><p>Frame căn chỉnh giữ nguyên bản Gaia 0.3.0; chưa fit lại sao tham chiếu với ePSF nội suy. Khoảng bootstrap theo vùng còn rộng: ví dụ phổ rộng, nguồn 0,5×, tiêm ePSF gần nhất, IR+nội suy giảm điểm ước lượng 36,8%, nhưng khoảng chẩn đoán 95% là −31,4% đến +64,2%. Chưa chứng minh cải thiện tổng quát.</p><p><a href="data/release/summary.json" download>So sánh ghép cặp và bootstrap theo vùng</a> · <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/QR3_CATWISE_VALIDATION.md" target="_blank" rel="noopener noreferrer">Báo cáo, cách tái tạo và bước tiếp theo</a></p>`);
   $("download-fits").href=state.scene?.fits||"data/manifest.json";$("evidence-dialog").showModal();
 });
 setupRelease();

@@ -1,23 +1,43 @@
-# Triển khai sandbox riêng
+# Vercel + MongoDB
 
-## Vercel
+## Personal repository deployment
 
-- Project: `nosleepclub-nasa-spherex-sandbox`, mã nguồn từ repo sandbox này, root directory `web/`.
-- Production: [nosleepclub-nasa-spherex-sandbox.vercel.app](https://nosleepclub-nasa-spherex-sandbox.vercel.app/).
-- `MONGODB_URI` là Secret của project, bật cho **Production** và **Preview**; không cấu hình Development và không đưa giá trị vào Git, log hoặc frontend.
-- API dùng Python Functions tại `/api/`. Trang chính là HTML/CSS/JS tĩnh; fit khoa học nặng tiếp tục chạy offline.
+This repository deploys to the personal Vercel project `nosleepclub-nasa-spherex-sandbox` at [nosleepclub-nasa-spherex-sandbox.vercel.app](https://nosleepclub-nasa-spherex-sandbox.vercel.app). The project is connected to this repository's `main` branch, uses `web/` as its root directory, and builds the Python API and static site in the Singapore region (`sin1`). The `MONGODB_URI` value is configured in Vercel and is not stored in Git.
 
-## MongoDB Atlas
+The personal Atlas project is `atlas-coral-fence`, with cluster `atlas-coral-fence` and database `nosleepclub_nasa_spherex_sandbox`. The refreshed source manifest requires 429 unique chunks; the personal collection currently contains 426. The production build's read-only data gate checks the MongoDB `public_asset_chunks` collection against `web/api/_data_manifest.json`. Follow the documented two-phase release: first serve `/data/` from Vercel while importing the three new guided-transfer chunks through the temporary-permit workflow in [MONGODB_PUBLIC_DATA.md](MONGODB_PUBLIC_DATA.md), then enable the final static shell and MongoDB-backed data routes after hash verification. Do not bypass the data gate or switch this deployment to the team's database.
 
-- Atlas project: `atlas-coral-fence`; cluster Free tại AWS Singapore.
-- Database mặc định: `nosleepclub_nasa_spherex_sandbox`. Nếu URI có database path, driver dùng tên trong URI.
-- Free cluster hiện có giới hạn 512 MB tổng dữ liệu và index. Không bật gói trả phí hoặc autoscaling cho sandbox này.
-- Vercel runtime là bên duy nhất cần đọc `MONGODB_URI`. Không tải Secret về máy cục bộ.
+## Original team deployment reference
 
-## Dữ liệu demo
+The following settings, receipts, and operational history describe the original team deployment. They are retained as project evidence and do not describe the personal Vercel or Atlas resources above.
 
-Bộ công khai gồm 213 asset, chia thành 426 chunk, tổng 127,478,741 byte ở dạng transport. API chỉ nhận chunk có hash và kích thước khớp manifest đã commit; endpoint nhập chỉ dùng Production và chỉ insert-only.
+Vercel project: `nosleepclub-nasa-spherex`, root `web/`, public production, preview protected by SSO. The site uses static HTML/CSS/JS and Python Functions at `/api/reviews`, `/api/observations`, and `/api/frame`, in Singapore region `sin1`. The web runtime does not use Node. Version 0.10 separately installs Astropy/NumPy/Pillow for FITS/WCS reading and image rendering; heavier scientific fitting still runs offline. See Vercel’s [official Python API directory guidance](https://vercel.com/docs/functions/runtimes/python/api-directory).
 
-Permit nhập là document tạm trong `public_asset_import_permits`. Thời hạn tối đa 45 phút chỉ cấp quyền upload. Xóa permit và token sẽ khóa endpoint; các chunk đã nhập vẫn nằm trong `public_asset_chunks` cho đến khi bị xóa hoặc cluster bị xóa, trong giới hạn dung lượng Atlas.
+Dedicated MongoDB Atlas project `NoSleepClub_NASA_SPHEREx`, M0 cluster `nosleepclub-spherex` on AWS Singapore. Database: `nosleepclub_nasa_spherex`; the database user has `readWrite` access only to this database and cluster. `MONGODB_URI` is a **sensitive production-only** Vercel variable; it is not present in the frontend, repository, or preview. Do not log the URI, cookies, or review content.
 
-Không dùng database hoặc endpoint nào ngoài project sandbox này cho runtime hay import.
+The user explicitly approved storing the credential in this project and allowing `0.0.0.0/0` so Vercel can connect from dynamic egress IPs. Connections still require TLS and authentication; this allowlist permits any IP to attempt a connection if the endpoint is known. The paid Static IP option is not enabled. If production data needs narrower network access, design a dedicated egress/proxy option and approve its cost first.
+
+The API issues a `__Host-` session cookie with Secure, HttpOnly, and SameSite=Strict. The database stores only the token hash. There is no public review list and the owner cannot be chosen in the request payload. POST/DELETE check HTTPS Origin/Host; the server validates scene/selection and analysis hashes against a manifest and obtains input-data hashes itself. Limits: 8 KiB request body, 2,000-character note, at most 100 reviews per session, 90 requests per minute per hashed IP, and a 2-minute TTL for rate buckets. Guest sessions are not a substitute for sign-in or bot protection at larger scale.
+
+Reviews expire after 180 days through a TTL index; users can delete and export JSON. Losing the cookie or changing devices makes the same session unrecoverable. If the server fails, retain the local copy and show “Not synced”; do not automatically upload old local data to the cloud. The localhost server still works fully offline and stores reviews locally.
+
+The schema, indexes, and rate limit are created on the API’s first connection. Production QA must check anonymous GET, a saved POST, GET from the same session, denial of access from another session, cross-origin blocking, deletion of QA data, and an empty follow-up GET. Do not test with real user reviews.
+
+Production was verified from commit `244f5377bd56149e859c39aa2a09b96688919bf7`, deployment `dpl_6iExhUFB4TxF7vandvCxZzSnA1dt`, Python 3.12 runtime in `sin1`, status READY. Public URL: <https://nosleepclub-nasa-spherex.vercel.app>. HTTP results: site/GET/POST/DELETE all returned 200; an unfamiliar Origin returned 403; an old hash returned 400; the review read back correctly; a different session could not see it; deletion was confirmed. Public-interface save/delete controls also worked, the “MongoDB” badge appeared, and there were no JavaScript errors. No QA review was left behind. Rerun with `python -m scripts.smoke_production` (requires requests/truststore and creates/deletes a test-only review).
+
+At the initial deployment checkpoint, 38 offline tests passed. See the README and versioned reports for the latest verification. Desktop and 390 px viewport checks found no page-wide horizontal overflow; wide tables scroll within their frame. Secondary text was hidden while labels, units, and unconfirmed status remained visible. Scientific limitations appear in the evidence panel and accuracy document.
+
+Example environment variables are in `web/.env.example`; never replace them with a real URI in Git. Backend dependencies are pinned in `web/requirements.txt`, separately from offline analysis dependencies in `requirements.txt`. Build from a checked GitHub commit. After deployment, check runtime/readiness and the APIs, not only build status.
+
+Version 0.8 added static products under `data/covariance/` without changing the review schema or secrets. Its smoke check compared hashes for the design, calibrator, seal, overview, and each validation field with the repository, then ran the same MongoDB cycle using a dedicated QA review. Background/ePSF/covariance analysis still runs offline; Vercel does not run scientific fits when a user opens the page.
+
+Version 0.9 added `data/ablation/` and a model/calibration selection table with a stated support domain; the web runtime and MongoDB schema were unchanged. The smoke script compared hashes for the design, selection, calibrator, seal, summary, and three new-field results before the review QA cycle. The offline wrapper `python -m scripts.run_ablation <phase>` prevents overwriting completed phases; no fits run through the web API.
+
+Version 0.10 added two APIs for reading IRSA data and rendering real images. Frames have deadlines, socket/byte caps, cache, and quotas. The deployment must accept `maxDuration=120` (Hobby requires Fluid compute). The production guard requires the correct `VERCEL_ENV` system variable and the existing MongoDB URI. Missing deployment context fails closed; local access is explicitly enabled by `serve_app`. See `SKY_EXPLORER.md` and `API_ABUSE_CONTROLS.md`. A file configuration is not evidence of a successful deployment or an SLO. The goal and open acceptance criteria are in `PRODUCTION_READINESS.md`.
+
+## What Did SPHEREx See?
+
+The root page opens the orbit scene. `#about` opens the mission page, `#night-sky` opens the sky view, and `#explore` still opens coordinate search. The first visit to the image-comparison tool loads the legacy workspace scripts. WebGL uses a GLB and Three.js served from the same origin. The CSP adds `blob:` to `connect-src` so Three.js can read textures embedded in the GLB. Full-detector previews and the saved Epsilon DR1 sequence are in `web/assets/mission/` and are built statically with the interface.
+
+The orbit page has a guide, illustrative poster, and logo iris effect. The sky view fills the screen with a data sidebar. A/B comparison uses one camera for both images on the same WCS grid, with a separate observation time and detector for each image. The timeline tab plays images in observation order. [Official challenge review](CHALLENGE_LIVE_REVIEW.md)
+
+On a Vercel preview, try both languages, WebGL and its poster fallback, open all five saved images, search a new coordinate, and query an Epsilon Indi B sequence from IRSA. Check URLs, release, times, hashes, and timeout status. Try the saved sequence with the upstream service unavailable. Then run the request-limit smoke check and review lifecycle described in the runbook before updating the public URL. [Product brief and acceptance criteria](PRODUCTION_PRODUCT_BRIEF.md) · [DR1 sequence receipt](data/spherex-dr1-timeline-smoke.json)

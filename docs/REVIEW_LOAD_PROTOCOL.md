@@ -1,8 +1,6 @@
 # Review API: bounded load baseline
 
-> Protocol này đã đóng băng ở một commit cũ và không áp dụng cho deployment sandbox hiện tại. Không chạy kiểm tra live theo protocol này; cần khóa lại protocol và design theo commit sandbox trước.
-
-This preregistered exercise is a single modest baseline, not an availability SLO, throughput ceiling, attack-volume test, failover test, or backup/restore test. It targets only `https://nosleepclub-nasa-spherex-sandbox.vercel.app` at API commit `80324933bfab21a73a0a2e3f05c447b99f2a81d2`. No alternate target, production database URI, or credentials are accepted. The public manifest is fetched once and must match the Git blob at that commit; its strict scene and analysis hash supply the test input.
+This preregistered exercise is a single modest baseline, not an availability SLO, throughput ceiling, attack-volume test, failover test, or backup/restore test. It targets only `https://nosleepclub-nasa-spherex.vercel.app` at API commit `80324933bfab21a73a0a2e3f05c447b99f2a81d2`. No alternate target, production database URI, or credentials are accepted. The public manifest is fetched once and must match the Git blob at that commit; its strict scene and analysis hash supply the test input.
 
 After reviewing the source, tests and this protocol, run `python scripts/verify_review_load.py --design` and commit those three files plus `docs/evidence/0.10/review-load-design.json` before any live run. The runner checks the design against the current bytes and Git HEAD before touching the network. Do not amend or rerun an unfavorable baseline as if it were the same result. Every run receives a new timestamp and nonce and writes an exclusive, ignored receipt in `data/raw/benchmark/`; retain failures. One invocation has no resume or retries.
 

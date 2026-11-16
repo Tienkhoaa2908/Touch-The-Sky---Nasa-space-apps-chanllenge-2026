@@ -1,95 +1,56 @@
-# Dữ liệu công khai trong MongoDB
+# Public Data in MongoDB
 
-## Phạm vi và dung lượng
+## Personal repository database state
 
-Chuyển đúng **213 Git blob** dưới `web/data/`: 212.215.160 byte gốc,
-127.478.741 byte sau nén transport. Có 426 phần, tối đa 512 KiB/phần.
-Một ảnh chẩn đoán cục bộ bị ignore không thuộc danh mục phát hành. Không nhập
-`data/raw/`, FITS tải thô, ghi chú riêng, cookie hay các trường dành riêng.
-Các FITS/NPZ nhỏ vốn đã công khai trong `web/data/` vẫn được giữ nguyên hash.
+This copy uses the personal Atlas project `atlas-coral-fence`, cluster `atlas-coral-fence`, and database `nosleepclub_nasa_spherex_sandbox`; it must remain separate from the original team's Atlas deployment. The latest source manifest pins 429 unique public chunks. The personal `public_asset_chunks` collection currently contains 426, and `public_asset_import_permits` has no active permit. The production data gate will fail until the three added guided-transfer chunks are imported:
 
-Môi trường sandbox dùng MongoDB Atlas Free Plan riêng `atlas-coral-fence`, kết nối duy nhất với project Vercel `nosleepclub-nasa-spherex-sandbox` và database `nosleepclub_nasa_spherex_sandbox`. Mỗi lần import chỉ nhận public asset chunks đã ghim trong manifest.
-Ứng dụng dùng database `nosleepclub_nasa_spherex_sandbox` làm tên mặc định nếu
-`MONGODB_URI` không có database path; nếu URI có path thì PyMongo dùng tên được
-khai báo trong URI.
-Chunk giữ dạng base64 để phép chuyển qua HTTP không đổi byte. Manifest có 127,5
-MB byte đã nén để truyền; dữ liệu base64 dự kiến khoảng 170 MB trước overhead
-BSON/index, dưới giới hạn 512 MB của gói free. Phải xác minh dung lượng thực tế
-sau import; cần kiểm tra trực tiếp dung lượng cluster sandbox sau import.
+- `data/guided-transfer/2025W19_1B_0116_1-D6.png`
+- `data/guided-transfer/2026W20_1A_0033_1-D6.png`
+- `data/guided-transfer/provenance.json`
 
-MongoDB áp dụng giới hạn storage, connection, throughput và transfer cho M0;
-thêm cluster không tự tăng băng thông Vercel. Tài liệu hiện hành:
-[Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/),
-[cluster capacity](https://www.mongodb.com/docs/atlas/manage-clusters/).
-Không tạo project/cluster trả phí hoặc nhân cluster khi chưa đo nhu cầu.
+Use the insert-only API and short-lived permit workflow below. Each chunk is checked against the committed manifest, and existing chunks cannot be overwritten. Keep `MONGODB_URI` in Vercel; never copy its value into this repository.
 
-## Đường đọc
+## Scope and size
 
-`web/api/_data_manifest.json` ghim hash/size/MIME/encoding/chunk của từng Git blob.
-`public_asset_chunks` chỉ chứa các chunk có `_id = SHA-256(payload)`. API không
-nhận tên collection hoặc truy vấn Mongo từ client và không đọc review riêng.
+The refreshed manifest covers **216 Git blobs** under `web/data/`: 212,226,920 original bytes and 127,488,288 stored bytes. It references 429 unique chunks, up to 512 KiB each. Three chunks are not yet present in the personal Atlas collection, as listed above. One ignored local diagnostic image is outside the release inventory. Do not import `data/raw/`, raw downloaded FITS, private notes, cookies, or reserved fields. Small FITS/NPZ files already public under `web/data/` retain their original hashes.
 
-URL chưa có phiên bản chuyển hướng đến `v=stored_sha256`, không cache redirect.
-URL có phiên bản mới được cache browser/CDN; phiên bản cũ khác manifest bị từ
-chối thay vì trả nhầm byte. Metadata chưa có phiên bản và mọi lỗi đều no-store.
-JSON/SVG có thể truyền gzip rồi trình duyệt giải nén, hash gốc vẫn nguyên.
-Từng phần được xác minh length và SHA ở server trước khi trả.
+The original team migration used M0 cluster `nosleepclub-spherex`, project `NoSleepClub_NASA_SPHEREx`, and database `nosleepclub_nasa_spherex`; that is historical team infrastructure, not the database for this personal repository. The personal Atlas collection remains on its own cluster. Chunks are stored by SHA-256 with base64 payloads so transfer through the connector/HTTP does not change bytes.
 
-Vercel giới hạn một phản hồi function ở 4,5 MB. Response trực tiếp tối đa 4 MiB;
-ba archive lớn chuyển đến trang tải theo phần. Trình duyệt kiểm từng chunk và
-toàn tệp trước khi mở nút Lưu. Không gắn thuộc tính download vào link mở trang
-tải. Đây là thay đổi vận chuyển, không tái chạy hoặc cải thiện phép đo khoa học.
-[Function limits](https://vercel.com/docs/functions/limitations),
-[CDN caching](https://vercel.com/docs/caching/cache-control-headers).
+MongoDB applies storage, connection, throughput, and transfer limits to M0; adding a cluster does not automatically increase Vercel bandwidth. Current documentation: [Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [cluster capacity](https://www.mongodb.com/docs/atlas/manage-clusters/). Do not create a paid project/cluster or duplicate clusters without measuring a need.
 
-## Hai pha triển khai
+## Read path
 
-1. Thêm reader/importer và cải thiện UX; giữ nguyên `/data/` trên CDN. Không
-   kích hoạt `buildCommand`/`outputDirectory` hoặc rewrite trước reconciliation.
-2. Nhập đủ, kiểm hash qua reader, thu hồi capability. Sau đó mới dùng
-   `python build_public.py`, static output `public/` và rewrite `/data/` sang
-   reader. Static output chỉ gồm UI/font/ảnh thiết kế; repo vẫn giữ dataset để
-   tái lập và rollback. Source checkout/build vẫn tải repo, không gọi đó là
-   giảm toàn bộ source storage hoặc băng thông function.
+`web/api/_data_manifest.json` pins the hash/size/MIME/encoding/chunk for each Git blob. `public_asset_chunks` stores only chunks with `_id = SHA-256(payload)`. The API does not accept collection names or Mongo queries from clients and does not read private reviews.
 
-Cutover `7efcf6b` build thành công (static shell Linux: 615.668 byte), nhưng
-wildcard rewrite trả 400 cho canonical `/data/manifest.json`. Smoke bắt lỗi
-trước khi tạo review QA; đã rollback về deployment static ngay trước đó,
-`2f1442a`, và xác minh manifest HTTP 200. Không xác định chính xác tập query
-nội bộ từ rewrite. Bản sửa dùng **213 redirect cụ thể** từ danh mục đã ghim
-sang `/api/data?path=...&v=...`, không truyền wildcard qua lớp rewrite.
-Generator/check và canonical verifier kiểm đủ từng ánh xạ. Query validation
-của reader không được nới lỏng; chưa coi lần cutover đầu là đã giao thành công.
+Unversioned URLs redirect to `v=stored_sha256` and do not cache the redirect. Versioned URLs can be cached by browser/CDN; a stale version that differs from the manifest is rejected instead of returning the wrong bytes. Unversioned metadata and all errors are no-store. JSON/SVG may be gzip-transferred and decompressed by the browser; the original hash remains unchanged. The server verifies each part's length and SHA before returning it.
 
-## Nhập và khôi phục
+Vercel limits a function response to 4.5 MB. Direct responses are capped at 4 MiB; three large archives go to a part-download page. The browser verifies each chunk and the complete file before enabling Save. Do not add a download attribute to the link that opens the download page. This is a transport change; it does not rerun or improve science measurements. [Function limits](https://vercel.com/docs/functions/limitations), [CDN caching](https://vercel.com/docs/caching/cache-control-headers).
 
-`build_data_manifest --write` chỉ đọc Git blob đã commit, nén deterministic,
-và lưu các phần trong ignored `data/raw/asset-migration/`. Manifest ghim SHA-256
-và kích thước của từng chunk. Không đưa credential, cookie, review hay `data/raw/`
-vào gói nhập.
+## Two deployment phases
 
-`migrate_public_data --prepare` tạo token ngẫu nhiên 32 byte cục bộ và một permit
-chứa hash token, manifest ID cùng thời điểm phát hành/hết hạn (tối đa 45 phút).
-Permit được đặt trong database `nosleepclub_nasa_spherex_sandbox`, collection
-`public_asset_import_permits`, trên Atlas Data Explorer. Importer gửi chunk qua
-TLS tới Production sandbox; endpoint chỉ chấp nhận đúng chunk đã ghim, tối đa
-512 KiB, và chỉ insert-only. Không hỗ trợ URL đích tùy ý.
+1. Add the reader/importer and improve UX; keep `/data/` on the CDN. Do not enable `buildCommand`/`outputDirectory` or rewrites before reconciliation.
+2. After import, verify hashes through the reader and revoke the capability. Only then run `python build_public.py`, use static output `public/`, and redirect `/data/` by hash to the reader. Static output contains only UI/font/design images; the repository retains datasets for reproduction and rollback. Source checkout/build still downloads the repository, so do not describe this as eliminating all source storage or function bandwidth.
 
-Thời hạn 45 phút chỉ giới hạn quyền upload. Thu hồi permit và xóa token sẽ khóa
-endpoint nhập; chúng không xóa các chunk đã lưu. Chunk còn trong
-`public_asset_chunks` cho tới khi được xóa riêng hoặc cluster bị xóa, trong giới
-hạn dung lượng Atlas Free.
+Cutover `7efcf6b` built successfully (static Linux shell: 615,668 bytes), but the wildcard rewrite returned 400 for canonical `/data/manifest.json`. Smoke caught this before creating a QA review; it was rolled back to the preceding static deployment `2f1442a`, and the manifest returned HTTP 200. The exact internal rewrite query set was not determined. The fix uses **213 specific redirects** from the pinned inventory to `/api/data?path=...&v=...`, without passing a wildcard through the rewrite layer. Generator/check and canonical verifier check every mapping. Reader query validation was not relaxed; the first cutover was not counted as successful delivery.
 
-Import sandbox đã xác nhận **426/426 chunk**, **127.478.741 byte**, không retry.
-Receipt importer: `data/raw/asset-migration/import-receipt-ced12fe23833466888205a64b627f82b.json`.
-Đối soát đọc lại **213/213 asset** từ Production và so từng byte giải nén cùng
-SHA-256 với Git; 607 HTTP requests gồm 213 redirect canonical và 394 phản hồi
-MongoDB thành công. Tập lưu là 127.478.741 byte; dữ liệu gốc là 212.215.160 byte.
-Receipt: `data/raw/asset-migration/reconciliation-sandbox-20261114.json`.
+## Import and recovery
 
-Sau import và đối soát, permit hash-only đã bị xóa khỏi Atlas Data Explorer;
-collection hiện hiển thị 0 document. Token và tệp permit cục bộ cũng đã bị xóa,
-nên capability upload tạm thời không còn dùng được. Các chunk trong
-`public_asset_chunks` vẫn được giữ nguyên để ứng dụng đọc và để rollback.
-Giữ receipt bất biến trong cache ignored. Không tự động xóa chunk hoặc dọn dữ liệu
-cũ khi cần rollback.
+`build_data_manifest --write` reads only committed Git blobs, compresses deterministically, and stores downloadable parts in ignored `data/raw/asset-migration/`. Original source/hash is not modified. Atlas connector returned 413 for a batch of about 1.4 MB; this was not counted as imported. Large data therefore used an importer locked by a dedicated random capability. Existing Mongo URI is only in production Vercel; it is not downloaded to local machines/CI/previews.
+
+`migrate_public_data --prepare` creates a local random 32-byte capability and a permit containing only its hash, manifest ID, issue/expiry time (maximum 45 minutes). The operator uses the Atlas connector to place that permit in `public_asset_import_permits`. Import runs only in production, accepts payloads ≤512 KiB with the exact manifest SHA/size, and is insert-only. Existing chunks cannot be overwritten. `--upload` sends to a fixed production domain over TLS; each run has its own receipt, including failures. The entire import can be retried idempotently; do not delete failure receipts or count failed requests as success.
+
+After completion, remove the migration's exact permit through the connector, verify POST is rejected, and delete the local capability created by migration. Requests that passed the permit check may finish before revocation; the capability cannot write bytes outside the manifest. Without a valid permit, the endpoint rejects imports. Do not garbage-collect chunks automatically; before deleting an old version, check every deployment needed for rollback.
+
+The following receipt is from the original team repository's import, not this personal Atlas project. Local transfer took 41.312 seconds for a 512 KiB part. That repository used a temporary public-asset key `SPHEREX_PUBLIC_DATA_IMPORT` in GitHub Actions; do not assume the secret or permit is configured in this personal repository. The secret is limited to the import step and is not put in artifacts; Mongo URI is not in GitHub. Artifacts retain only import/reconciliation receipts. Delete the Secret and permit after completion; canonical mode only reconciles and does not use the secret.
+
+Import run `41208174465` uploaded all 426 parts; initial reconciliation stopped at an NPZ because the CDN added gzip for clients advertising gzip. The file still decompressed correctly in the browser; the old verifier confused stored bytes with HTTP-compressed bytes. That run remains unchanged. The new verifier negotiates identity for identity products/chunks and gzip for gzip products while checking media type, encoding, and received bytes; it does not skip hash validation.
+
+If import/reader fails, retain the static release. If cutover fails, roll back to the phase-1 release: data remains in Git/CDN and old reviews still use the original database. When logical size exceeds 70% of the limit or measured load causes congestion, assess retention/versioning and binary storage before considering sharding across clusters; multiple M0 clusters are not proven sharding or high availability.
+
+## UX retested
+
+WISE and IRSA use Data → Compare → Check → Record. The IRSA list opens immediately after metadata, even if the first image fails; observations without URLs are skipped and a Retry image button is available. The user can proceed to Check only after two images load. The list labels A/B and shows UTC dates; the date range remains in the URL.
+
+Drafts stay in sessionStorage for the current tab (up to 50, expire after 24 hours), keyed to analysis/selection or query/A/B; they are not uploaded to a server automatically. Reload restores an IRSA draft only after selecting the exact pair again. Closing the tab may lose a draft; export JSON to retain it. WISE export includes saved reviews and unsaved drafts in separate fields; text being edited is not silently omitted. Local saving does not promise synchronization.
+
+Agent-simulated/browser tests do not replace testing with real newcomers. Operational/public results and remaining limits are added in the post-cutover release receipt; do not treat the design document as evidence that migration has completed.

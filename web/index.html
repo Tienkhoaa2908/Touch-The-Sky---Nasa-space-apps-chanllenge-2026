@@ -1,33 +1,343 @@
 <!doctype html>
 <html lang="vi">
-<head><meta name="data-origin" content="mongodb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="description" content="Khám phá chuỗi ảnh hồng ngoại SPHEREx theo tọa độ và thời gian; phát nhiều epoch, so sánh A/B và kiểm tra dữ liệu nguồn."><title>NoSleepClub Sky Lab — Theo dấu WISE 0855</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/be-vietnam-pro-800-vietnamese.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/be-vietnam-pro-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts/be-vietnam-pro.css"><link rel="stylesheet" href="mission.css?v=0.10.0-r14"><script src="review-store.js?v=0.10.0-r11" defer></script><script src="draft-store.js?v=0.11.1-r18" defer></script><script src="app.js?v=0.11.1-r19" defer></script><script src="mission.js?v=0.11.0-r19" defer></script><script src="benchmark.js?v=0.10.0-r11" defer></script><script src="quality.js?v=0.11.0-r17" defer></script><script src="covariance.js?v=0.10.0-r11" defer></script><script src="ablation.js?v=0.10.0-r11" defer></script><script src="explorer.js?v=0.11.2-r21" defer></script><script src="goal-dashboard.js?v=0.10.0-r11" defer></script><script src="linked-evidence.js?v=0.10.0-r11" defer></script><script src="neighbor-evidence.js?v=0.10.0-r11" defer></script><script src="reference-evidence.js?v=0.10.0-r11" defer></script><script src="calibration-evidence.js?v=0.10.0-r12" defer></script><script src="profile-evidence.js?v=0.10.0-r13" defer></script><script src="signal-evidence.js?v=0.10.0-r14" defer></script><script src="data-links.js?v=0.11.1-r19" defer></script><script src="navigation.js?v=0.11.1-r19" defer></script><link rel="stylesheet" href="workflow.css?v=0.11.1-r19"></head>
+<head><meta name="data-origin" content="mongodb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><meta name="description" content="Khám phá các vùng trời từ ảnh hồng ngoại SPHEREx và so sánh quan sát qua thời gian."><title>Touch The Sky</title><link rel="icon" href="assets/mission/spherex-white.svg" type="image/svg+xml"><link rel="preload" href="assets/fonts/be-vietnam-pro-800-vietnamese.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="assets/fonts/be-vietnam-pro-800-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts/be-vietnam-pro.css"><link rel="stylesheet" href="mission.css?v=0.10.0-r14"><script src="site-language.js?v=8" defer></script><script src="workspace-language.js?v=2" defer></script><link rel="stylesheet" href="workflow.css?v=0.11.0-r18"><link rel="stylesheet" href="public-site.css?v=4"><link rel="stylesheet" href="about-story.css?v=2"><link rel="stylesheet" href="gagoo.css?v=1"><link rel="stylesheet" href="gagoo-entrance.css?v=3"><link rel="stylesheet" href="spherex-science.css?v=1"><link rel="stylesheet" href="linked-comparison.css?v=2"><link rel="stylesheet" href="theme.css?v=1"><link rel="stylesheet" href="learn.css?v=2"><link rel="stylesheet" href="learn-game.css?v=1"><script src="public-site.js?v=11" defer></script></head>
 <body class="workflow-app">
-<a class="skip-link" href="#workflow-main">Đến nội dung</a>
-<header class="site-header workflow-header"><a class="brand" href="#home" aria-label="NoSleepClub Sky Lab, trang chính"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8"></circle><ellipse cx="20" cy="20" rx="19" ry="7" transform="rotate(-34 20 20)"></ellipse><circle cx="33" cy="10" r="3"></circle></svg><span>NoSleepClub <b>Sky Lab</b></span></a><div class="workflow-top-context"><span id="workflow-context">WISE 0855</span><span class="workflow-source-tag" id="workflow-context-kind">Bộ mẫu</span></div><button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu ☰</button><nav id="main-nav" aria-label="Điều hướng chính"><a href="#home">Dữ liệu</a><a href="#compare-step">So ảnh</a><a href="#check-step">Kiểm tra</a><a href="#review-step">Ghi nhận</a><a href="#research">Nghiên cứu</a></nav><a class="repo-link" href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox" target="_blank" rel="noopener noreferrer">Repo sandbox ↗</a></header>
-<aside class="workflow-sidebar"><nav aria-label="Quy trình xử lý" class="workflow-steps"><a href="#home" data-step-link="data"><span>01</span>Dữ liệu</a><a href="#compare-step" data-step-link="compare"><span>02</span>So ảnh</a><a href="#check-step" data-step-link="check"><span>03</span>Kiểm tra</a><a href="#review-step" data-step-link="review"><span>04</span>Ghi nhận</a></nav><a class="workflow-library-link" href="#research">Kho kiểm chứng ↗</a><button class="text-button" id="guide-open">Hướng dẫn</button><button class="text-button" id="privacy-open">Lưu trữ nhận xét</button><span class="workflow-sidebar-credit">NASA / IPAC IRSA</span></aside>
-<main id="workflow-main" tabindex="-1"><p class="workflow-route-status" id="workflow-route-status" role="status" aria-live="polite"></p>
+<noscript><p>Hãy bật JavaScript để xem bầu trời và ảnh SPHEREx. Enable JavaScript to explore the sky and SPHEREx observations.</p></noscript>
+
+<div id="public-iris" aria-hidden="true" hidden></div>
+<div id="public-site" hidden>
+  <a class="skip-link" href="#public-main" data-copy="skipPublic">Đến nội dung</a>
+  <header class="public-header">
+    <a href="#orbit" class="public-brand" data-iris-home><img class="public-logomark" src="assets/mission/spherex-white.svg" alt="" width="56" height="50"><span data-copy="brand">Touch The Sky</span></a>
+    <button type="button" id="learn-qr-open" class="learn-qr-trigger" aria-haspopup="dialog" aria-controls="learn-qr-dialog" data-label="learnPhoneOpen" aria-label="Mở trên điện thoại">
+      <span class="learn-qr-badge" aria-hidden="true">QR</span><span class="learn-qr-label" data-copy="learnPhoneOpen">Mở trên điện thoại</span>
+    </button>
+    <button type="button" class="theme-toggle" data-theme-toggle><span aria-hidden="true">☀</span></button>
+    <button type="button" class="language-toggle" data-language data-label="language">English</button>
+  </header>
+  <dialog id="learn-qr-dialog" class="learn-qr-dialog" aria-labelledby="learn-qr-title" aria-describedby="learn-qr-instructions">
+    <div class="learn-qr-heading">
+      <h2 id="learn-qr-title" data-copy="learnPhoneTitle">Quét bằng điện thoại</h2>
+      <form method="dialog"><button type="submit" class="public-action subtle" data-copy="close" autofocus>Đóng</button></form>
+    </div>
+    <p id="learn-qr-instructions" data-copy="learnPhoneInstructions">Mở camera và quét mã QR để vào Sphere X Learn.</p>
+    <img src="assets/learn/phone-qr.png" width="328" height="328" alt="" loading="lazy">
+    <a class="public-action subtle" href="https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=en#learn" target="_blank" rel="noopener" data-copy="learnPhoneLink">Mở Sphere X Learn ↗</a>
+  </dialog>
+  <main id="public-main" tabindex="-1">
+    <section id="orbit" data-public-page aria-labelledby="orbit-title" hidden>
+      <div class="orbital-scene" aria-hidden="true">
+        <div class="earth-plane"></div>
+        <div class="orbital-sun"></div>
+        <div class="orbital-track"></div>
+      </div>
+      <div class="orbit-copy">
+        <h1 id="orbit-title" tabindex="-1"><span id="orbit-title-full" data-copy="brand">Touch The Sky</span><span aria-hidden="true" id="orbit-title-typed" hidden></span></h1>
+        <a class="public-action primary" href="#night-sky"><span data-copy="explore">Khám phá bầu trời</span><span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="orbit-spacecraft">
+        <a class="spacecraft-target" href="#about" data-label="aboutObject">
+          <img src="assets/mission/spacecraft-poster.webp" alt="" width="760" height="632" fetchpriority="high">
+          <canvas id="spacecraft-canvas" aria-hidden="true" hidden></canvas>
+          <span class="scene-label spacecraft-label"><span></span>SPHEREx <b aria-hidden="true">↗</b></span>
+        </a>
+      </div>
+      <button type="button" id="gagoo-target" class="gagoo-target" data-label="gagooObject" aria-label="Gagoo · mở sphere x learn. Kéo để di chuyển; trên cảm ứng, chạm hai lần để mở.">
+        <img id="gagoo-fallback" src="assets/mission/gagoo-poster.png" width="600" height="600" alt="" draggable="false">
+        <canvas id="gagoo-canvas" aria-hidden="true" hidden></canvas>
+        <span class="scene-label gagoo-label"><strong>Gagoo</strong><span>sphere x learn ↗</span><small data-copy="gagooHint">Kéo để bay · bấm để học</small></span>
+      </button>
+      <a class="earth-target" href="#night-sky" data-label="earthObject">
+        <span class="scene-label earth-label"><span></span><span data-copy="earth">Trái Đất</span> <b aria-hidden="true">↓</b></span>
+      </a>
+      <a href="#field-guide" class="orbit-scroll" data-copy="guideTitle">Cách sử dụng ↓</a>
+      <div class="orbit-caption">
+        <span data-copy="orbitalIllustration">Minh họa quỹ đạo · NASA / JPL-Caltech</span>
+        <button type="button" id="orbit-motion" data-copy="pauseMotion" aria-pressed="false">Dừng chuyển động</button>
+      </div>
+    </section>
+    <section id="orbit-extras" data-home-extras hidden>
+      <div class="guide-sheet" id="field-guide" tabindex="-1">
+        <div class="guide-heading"><h2 data-copy="guideHeading">Cách sử dụng</h2><a href="#night-sky" class="public-back" data-copy="openSky">Mở bầu trời ↗</a></div>
+        <ol class="guide-steps">
+          <li><img src="assets/guide/orbit.webp" alt="" width="800" height="450" loading="lazy"><div><h3 data-copy="guideOne">Mở bầu trời từ Trái Đất</h3><p data-copy="guideOneDetail">Bấm Trái Đất. Trên màn hình cảm ứng, chạm hai lần, lần đầu để hiện nhãn.</p></div></li>
+          <li><img src="assets/guide/sky.webp" alt="" width="800" height="450" loading="lazy"><div><h3 data-copy="guideTwo">Chọn vùng trời</h3><p data-copy="guideTwoDetail">Kéo để đổi góc nhìn. Chọn một ngôi sao lấp lánh hoặc tên mục tiêu trong danh sách.</p></div></li>
+          <li><img src="assets/guide/field.webp" alt="" width="800" height="450" loading="lazy"><div><h3 data-copy="guideThree">Xem ảnh toàn khung</h3><p data-copy="guideThreeDetail">Mở ảnh lớn và xem thời điểm chụp. Chọn Chuỗi thời gian hoặc So ảnh A/B ngay trên thẻ.</p></div></li>
+          <li><img src="assets/guide/timeline.webp" alt="" width="800" height="450" loading="lazy"><div><h3 data-copy="guideFour">Phát lại các lần quan sát</h3><p data-copy="guideFourDetail">Bấm Phát, hoặc chọn từng mốc để dừng ở lần quan sát bạn muốn xem.</p></div></li>
+          <li><img src="assets/guide/compare.webp" alt="" width="800" height="450" loading="lazy"><div><h3 data-copy="guideFive">So ảnh A/B</h3><p data-copy="guideFiveDetail">Chọn một lần chụp cho mỗi bên. Phóng to hoặc kéo một bên để cả hai cùng dịch chuyển.</p></div></li>
+        </ol>
+        <button type="button" class="public-action primary" id="guided-open" data-copy="guidedOpen">Thử so ảnh có hướng dẫn</button><p id="guided-open-status" role="status"></p>
+      </div>
+      <div class="poster-window">
+        <div class="poster-sticky">
+          <div class="poster-copy">
+            <h2 data-copy="brand">Touch The Sky</h2>
+            <a href="#night-sky" class="public-action primary" data-copy="explore">Khám phá bầu trời</a>
+            <a href="https://irsa.ipac.caltech.edu/Missions/spherex.html" data-copy="irsaSource">Kho dữ liệu NASA/IPAC IRSA ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="about" data-public-page aria-labelledby="about-title" hidden>
+      <div class="about-layout">
+        <div class="about-copy">
+          <a href="#orbit" class="public-back" data-copy="backOrbit">← Về quỹ đạo</a>
+          <h1 id="about-title" tabindex="-1" data-copy="aboutTitle">Về nhiệm vụ SPHEREx</h1>
+          <p data-about-en="SPHEREx measures the near-infrared light we cannot see with our eyes. From a low polar orbit, the NASA observatory revisits the sky and builds a map that shows how its light changes with wavelength.">SPHEREx đo ánh sáng cận hồng ngoại nằm ngoài tầm nhìn của mắt người. Từ quỹ đạo cực thấp, đài quan sát của NASA quét lại bầu trời để lập bản đồ ánh sáng theo bước sóng.</p>
+          <dl class="mission-specs">
+            <div><dt>102</dt><dd data-copy="spectralBands">kênh phổ danh nghĩa</dd></div>
+            <div><dt>0.75–5.0 µm</dt><dd data-copy="infrared">bước sóng hồng ngoại</dd></div>
+            <div><dt>3</dt><dd data-copy="shields">tấm chắn photon hình nón</dd></div>
+          </dl>
+
+          <a class="public-action primary" href="#night-sky"><span data-copy="explore">Khám phá bầu trời</span><span aria-hidden="true">↓</span></a>
+          <div class="public-source-links">
+            <a href="https://www.jpl.nasa.gov/press-kits/spherex/mission-overview/spacecraft/" target="_blank" rel="noopener noreferrer" data-copy="spacecraftRef">Cấu tạo vệ tinh · JPL ↗</a>
+            <a href="https://eyes.nasa.gov/apps/solar-system/#/sc_spherex" target="_blank" rel="noopener noreferrer" data-copy="eyesRef">Mở trong NASA Eyes ↗</a>
+            <a href="https://svs.gsfc.nasa.gov/14966/" target="_blank" rel="noopener noreferrer" data-copy="animationRef">Hoạt họa nhiều góc ↗</a>
+          </div>
+        </div>
+        <figure class="about-figure">
+          <img src="assets/mission/spherex-bauhaus.svg" width="720" height="540" loading="lazy" decoding="async" alt="Đồ họa SPHEREx với ba nón chắn lồng nhau, thân vệ tinh và một tấm pin Mặt Trời dạng lưới" data-about-alt-en="Geometric SPHEREx illustration showing three nested shields, a spacecraft bus and one gridded solar panel">
+          <figcaption data-about-en="Geometric illustration based on the spacecraft’s external structure.">Đồ họa hình học dựa trên cấu tạo bên ngoài của SPHEREx.</figcaption>
+        </figure>
+      </div>
+      <section id="spherex-science" class="about-mission" aria-labelledby="about-science-title">
+        <header class="mission-editorial-heading">
+          <h2 id="about-science-title" data-about-en="What SPHEREx measures">SPHEREx đo được gì?</h2>
+          <p data-about-en="Light from the telescope reaches six detectors. A filter in front of each detector transmits different wavelengths along its length. As the telescope shifts its pointing, the same object falls on different parts of the filters. The sequence of measurements builds a spectrum.">Ánh sáng đi qua kính đến sáu detector. Bộ lọc trước mỗi detector cho các bước sóng khác nhau đi qua tùy vị trí. Khi kính đổi hướng, cùng một thiên thể rơi vào các vị trí khác nhau trên bộ lọc. Chuỗi phép đo này tạo thành phổ.</p>
+          <a href="https://www.jpl.nasa.gov/press-kits/spherex/mission-overview/spacecraft/" target="_blank" rel="noopener noreferrer" data-about-en="Instrument design · JPL ↗">Thiết kế thiết bị · JPL ↗</a>
+        </header>
+        <div class="mission-editorial-group" aria-labelledby="mission-goals-title">
+          <h3 id="mission-goals-title" data-about-en="Three science goals">Ba mục tiêu khoa học</h3>
+          <div class="mission-editorial-grid">
+            <article class="mission-editorial-card">
+              <h4 data-about-en="The early universe">Vũ trụ sơ khai</h4>
+              <p data-about-en="Use galaxy spectra to estimate distances and map clustering in three dimensions. The clustering pattern can constrain models of cosmic inflation, a proposed period of very rapid expansion in the early universe.">Dùng phổ thiên hà để ước tính khoảng cách và lập bản đồ phân bố theo ba chiều. Cách các thiên hà tụ lại giúp kiểm tra các mô hình lạm phát vũ trụ, giai đoạn giãn nở rất nhanh được giả thuyết cho thời kỳ sơ khai.</p>
+            </article>
+            <article class="mission-editorial-card">
+              <h4 data-about-en="The history of galaxies">Lịch sử thiên hà</h4>
+              <p data-about-en="Measure the collective infrared glow left by galaxies over cosmic history, including galaxies too faint to see individually. The measurements help trace how galaxies formed and evolved.">Đo ánh sáng hồng ngoại tích lũy từ các thiên hà qua lịch sử vũ trụ, kể cả những thiên hà quá mờ để thấy riêng lẻ. Các phép đo giúp truy tìm quá trình hình thành và tiến hóa của thiên hà.</p>
+            </article>
+            <article class="mission-editorial-card">
+              <h4 data-about-en="Ice where stars form">Băng ở vùng hình thành sao</h4>
+              <p data-about-en="Map absorption by water, carbon dioxide and carbon monoxide ice on dust grains in dense clouds. These clouds supply the material for new stars and planets.">Lập bản đồ hấp thụ của băng nước, carbon dioxide và carbon monoxide bám trên hạt bụi trong các đám mây đậm đặc. Những đám mây này cung cấp vật liệu để hình thành sao và hành tinh mới.</p>
+            </article>
+          </div>
+          <a href="https://www.jpl.nasa.gov/press-kits/spherex/mission-overview/science/" target="_blank" rel="noopener noreferrer" data-about-en="Mission science objectives · JPL ↗">Mục tiêu khoa học · JPL ↗</a>
+        </div>
+        <div class="mission-editorial-group" aria-labelledby="mission-results-title">
+          <h3 id="mission-results-title" data-about-en="Published results">Kết quả đã công bố</h3>
+          <div class="mission-editorial-grid results">
+            <article class="mission-editorial-card">
+              <time datetime="2025-12-18" data-about-en="18 Dec 2025">18/12/2025</time>
+              <h4 data-about-en="The first all-sky map">Bản đồ toàn trời đầu tiên</h4>
+              <p data-about-en="The December mosaic combines observations made from May to December 2025. Its visible colors represent selected infrared bands from the first survey.">Ảnh ghép tháng 12 tổng hợp các quan sát từ tháng 5 đến tháng 12/2025. Màu hiển thị đại diện cho một số dải hồng ngoại của đợt khảo sát đầu tiên.</p>
+              <a href="https://www.jpl.nasa.gov/images/pia26600-spherexs-first-all-sky-map/" target="_blank" rel="noopener noreferrer" data-about-en="Map and caption · JPL ↗">Bản đồ và chú thích · JPL ↗</a>
+            </article>
+            <article class="mission-editorial-card">
+              <time datetime="2026-04" data-about-en="Apr 2026">04/2026</time>
+              <h4 data-about-en="Ice in Cygnus X">Băng ở Cygnus X</h4>
+              <p data-about-en="Researchers mapped absorption by water and carbon dioxide ice across dense, shielded parts of the Cygnus X star-forming complex.">Các nhà nghiên cứu lập bản đồ hấp thụ của băng nước và carbon dioxide trong những khu vực đậm đặc, ít bị bức xạ chiếu tới của vùng tạo sao Cygnus X.</p>
+              <a href="https://www.ipac.caltech.edu/publication/2026ApJ..1001..165H" target="_blank" rel="noopener noreferrer" data-about-en="Study · The Astrophysical Journal ↗">Bài báo · The Astrophysical Journal ↗</a>
+            </article>
+            <article class="mission-editorial-card">
+              <time datetime="2026-10-08" data-about-en="8 Oct 2026">08/10/2026</time>
+              <h4 data-about-en="Spectra of nearby brown dwarfs">Phổ của sao lùn nâu lân cận</h4>
+              <p data-about-en="A study of 37 nearby brown dwarfs reports signatures from water, methane, carbon dioxide and carbon monoxide across the sample.">Một nghiên cứu trên 37 sao lùn nâu lân cận ghi nhận các dấu hiệu phổ của nước, methane, carbon dioxide và carbon monoxide trong mẫu khảo sát.</p>
+              <a href="https://www.jpl.nasa.gov/news/nasas-spherex-telescope-sees-menagerie-of-brown-dwarfs/" target="_blank" rel="noopener noreferrer" data-about-en="Results and study link · JPL ↗">Kết quả và bài báo · JPL ↗</a>
+            </article>
+          </div>
+        </div>
+        <div class="mission-editorial-group mission-data" aria-labelledby="mission-data-title">
+          <h3 id="mission-data-title" data-about-en="Observations and the public archive">Dữ liệu quan sát và kho công khai</h3>
+          <p data-about-en="IRSA’s first data release (DR1) includes Spectral Images from individual observations and a combined All-Sky Spectral Cube. For a time comparison, start with individual images and check observation time, sky overlap and wavelength at the target. The cube combines observations into a common sky and wavelength grid.">Bản phát hành đầu tiên (DR1) của IRSA có ảnh phổ riêng từng lần quan sát và khối dữ liệu phổ toàn trời đã tổng hợp. Để so sánh theo thời gian, hãy chọn ảnh riêng rồi kiểm tra thời điểm, vùng trời giao nhau và bước sóng tại mục tiêu. Khối dữ liệu ghép nhiều quan sát vào cùng lưới vị trí và bước sóng.</p>
+          <p data-about-en="DR1 contains the reprocessed first two surveys. IRSA identifies Quick Release 3 (QR3) as the companion collection for observations from the third and fourth surveys.">DR1 chứa hai đợt khảo sát đầu tiên sau khi xử lý lại. IRSA hướng dẫn dùng cùng bản Quick Release 3 (QR3) để truy cập quan sát của đợt khảo sát thứ ba và thứ tư.</p>
+          <div class="public-source-links">
+            <a href="https://irsa.ipac.caltech.edu/data/SPHEREx/docs/overview_dr1.html" target="_blank" rel="noopener noreferrer" data-about-en="DR1 documentation · IRSA ↗">Tài liệu DR1 · IRSA ↗</a>
+            <a href="https://irsa.ipac.caltech.edu/spherex-archive-documentation/spherex-data-releases/" target="_blank" rel="noopener noreferrer" data-about-en="All releases · IRSA ↗">Các bản phát hành · IRSA ↗</a>
+            <a href="#night-sky" data-about-en="Find observations by sky position →">Tìm ảnh theo vị trí trên bầu trời →</a>
+          </div>
+        </div>
+      </section>
+    </section>
+    <section id="learn" class="learn-page" data-public-page hidden aria-labelledby="learn-title">
+      <h1 id="learn-title" class="learn-game-sr" tabindex="-1" data-copy="learnTitle">sphere x learn</h1>
+      <div id="learn-game-stage" class="learn-game-stage">
+        <div id="learn-game-loading" class="learn-game-loading" role="status">
+          <p id="learn-game-status" data-copy="learnGameLoading">Đang vào phòng sinh hoạt…</p>
+          <button id="learn-game-retry" type="button" data-copy="learnRetryLoad" hidden>Thử tải lại</button>
+        </div>
+      </div>
+      <section id="learn-library" class="learn-library" aria-labelledby="learn-library-title" hidden>
+      <div class="learn-library-bar"><button id="learn-library-close" type="button" data-copy="learnBackGame">← Trở lại tàu</button><span data-copy="learnLibrary">Sổ tay học tập</span></div>
+      <div class="learn-hero">
+        <div class="learn-shell">
+          <div class="learn-hero-copy">
+            <h2 id="learn-library-title" tabindex="-1" data-copy="learnHeading">Khám phá bầu trời cùng SPHEREx</h2>
+            <p data-copy="learnIntro">Thử soi ánh sáng hồng ngoại, tìm lại một góc trời và xem ảnh thật kể được gì.</p>
+            <p class="learn-library-note" data-copy="learnLibraryNote">Để nhận nhiên liệu, hãy học bài 1 trên tablet trong phòng sinh hoạt rồi gặp Alien X.</p>
+            <div class="learn-hero-actions">
+              <button type="button" class="learn-button learn-primary" id="learn-start" data-copy="learnStart" disabled>Bắt đầu khám phá</button>
+              <button type="button" class="learn-button" id="learn-open-quiz" data-copy="learnQuiz" disabled>Làm quiz</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="learn-shell learn-content" id="learn-content">
+        <p id="learn-load-status" role="status" data-copy="learnLoading">Đang mở bài học…</p>
+        <button class="learn-button" id="learn-load-retry" type="button" data-copy="learnRetryLoad" hidden>Thử tải lại</button>
+        <nav class="learn-nav" id="learn-nav" data-label="learnLessons" hidden></nav>
+        <article class="learn-panel" id="learn-lesson" aria-labelledby="learn-lesson-heading" hidden>
+          <header>
+            <p class="learn-kicker" id="learn-lesson-meta"></p>
+            <h2 id="learn-lesson-heading" tabindex="-1"></h2>
+            <p class="learn-lead" id="learn-lesson-lead"></p>
+          </header>
+          <div class="learn-lesson-body">
+            <div class="learn-steps" id="learn-steps"></div>
+            <div class="learn-activity" id="learn-lesson-activity"></div>
+          </div>
+          <div class="learn-sources" id="learn-sources"></div>
+          <div class="learn-actions"><button class="learn-button learn-primary" id="learn-next-lesson" type="button"></button></div>
+        </article>
+        <section class="learn-panel learn-quiz" id="learn-quiz" aria-labelledby="learn-question" hidden>
+          <div class="learn-quiz-top">
+            <button class="learn-back" id="learn-quiz-back" type="button"></button>
+            <p class="learn-kicker" id="learn-question-number"></p>
+            <progress class="learn-progress" id="learn-progress" aria-labelledby="learn-question-number" max="6" value="0"></progress>
+          </div>
+          <h2 id="learn-question" tabindex="-1"></h2>
+          <div class="learn-activity" id="learn-quiz-evidence" hidden></div>
+          <div class="learn-answers" id="learn-answers" role="group" aria-labelledby="learn-question"></div>
+          <div class="learn-feedback" id="learn-feedback" role="status" aria-atomic="true"><strong></strong><p></p></div>
+          <div class="learn-actions"><button class="learn-button learn-primary" id="learn-check" type="button" disabled></button></div>
+        </section>
+        <section class="learn-panel learn-results" id="learn-results" aria-labelledby="learn-results-heading" hidden>
+          <h2 id="learn-results-heading" tabindex="-1"></h2>
+          <p class="learn-score" id="learn-score"></p>
+          <p id="learn-results-summary"></p>
+          <div class="learn-actions">
+            <button class="learn-button learn-primary" id="learn-retry" type="button"></button>
+            <button class="learn-button" id="learn-results-back" type="button"></button>
+            <a class="learn-button" id="learn-more-sky" href="#night-sky" data-copy="explore">Khám phá bầu trời</a>
+          </div>
+        </section>
+      </div>
+      </section>
+    </section>
+    <section id="night-sky" data-public-page hidden aria-labelledby="sky-page-title">
+      <header class="sky-heading">
+        <div>
+          <a href="#orbit" class="public-back" data-copy="backOrbit">← Về quỹ đạo</a>
+          <h1 id="sky-page-title" tabindex="-1" data-copy="skyTitle">Tìm vùng trời</h1>
+        </div>
+      </header>
+      <div class="sky-workspace">
+        <div class="sky-map-panel">
+          <div class="sky-map-toolbar">
+            <p><span aria-hidden="true">✦</span> <span data-copy="markerLegend">Vùng có ảnh mẫu</span></p>
+            <div class="sky-controls">
+              <button id="sky-sidebar-toggle" type="button" aria-controls="sky-sidebar" aria-expanded="false" data-copy="datasets">Bộ dữ liệu</button>
+              <button id="sky-out" type="button" data-label="zoomOut">−</button>
+              <button id="sky-in" type="button" data-label="zoomIn">+</button>
+              <button id="sky-reset" type="button" data-copy="resetView">Về góc đầu</button>
+            </div>
+          </div>
+          <div class="sky-viewport" id="sky-viewport">
+            <canvas id="sky-dome" tabindex="0" data-label="skyCanvas" aria-describedby="sky-guide"></canvas>
+            <div id="sky-markers" class="sky-markers"></div>
+            <div class="sky-horizon" aria-hidden="true"></div>
+            <span class="sky-reticle" aria-hidden="true"></span>
+            <span id="sky-readout" class="sky-readout"></span>
+          </div>
+          <p class="sky-guide"><span id="sky-guide" data-copy="skyGuide">Dùng phím mũi tên để đổi hướng. Đường chân trời minh họa, tọa độ theo ICRS.</span> <a href="https://svs.gsfc.nasa.gov/3895/" target="_blank" rel="noopener noreferrer" data-copy="skyCredits">Ảnh nền · NASA SVS ↗</a></p>
+        </div>
+        <aside class="sky-finder" id="sky-sidebar" aria-labelledby="sky-finder-title" tabindex="-1">
+          <div class="sky-sidebar-heading"><h2 id="sky-finder-title" data-copy="datasets">Bộ dữ liệu</h2><button id="sky-sidebar-close" type="button" data-label="close">×</button></div>
+          <label class="sr-only" for="sky-target-search" data-copy="searchLabel">Tên mục tiêu mẫu</label>
+          <input id="sky-target-search" type="search" data-placeholder="searchHint" placeholder="Tìm tên mục tiêu mẫu">
+          <p id="sky-target-status" class="sky-target-status" role="status"></p><div id="sky-targets" class="sky-targets"></div>
+          <p id="sky-target-empty" data-copy="noTargets" hidden>Thử tên khác, hoặc mở tìm theo tọa độ.</p>
+          <a class="public-action subtle" id="sky-center-search" href="#explore" data-copy="searchCenter" hidden>Tìm ảnh tại tâm ngắm</a>
+          <a class="public-action subtle" id="sky-coordinates" href="#explore" data-copy="enterCoordinates">Nhập tọa độ RA / Dec →</a>
+          <section id="sky-field" class="sky-field" hidden aria-labelledby="sky-field-title">
+          <div class="sky-field-text">
+            <p class="field-label" data-copy="observedField">Ảnh quan sát SPHEREx</p>
+            <h2 id="sky-field-title" tabindex="-1"></h2>
+            <p id="sky-field-when"></p>
+            <p id="sky-field-coordinates"></p>
+            <p id="sky-field-status" role="status"></p>
+            <div class="sky-field-actions">
+              <a id="sky-field-timeline" href="#explore" class="public-action primary"><span data-copy="observationTimeline">Chuỗi thời gian</span><span aria-hidden="true">▶</span></a>
+              <a id="sky-field-compare" href="#explore" class="public-action primary"><span data-copy="compareAB">So ảnh A/B</span><span aria-hidden="true">→</span></a>
+              <button id="sky-field-example" type="button" class="public-action subtle" data-copy="archivedSequence" hidden>Mở chuỗi ảnh đã lưu</button>
+              <a id="sky-field-original" target="_blank" rel="noopener noreferrer" class="public-action subtle" data-copy="fullFrame">FITS gốc cả detector ↗</a>
+            </div>
+            <p id="sky-field-note" data-copy="fullFieldLimit">Ảnh toàn detector đã giảm độ phân giải và kéo sáng riêng. Vòng xanh đánh dấu tâm truy vấn. Nút So sánh ảnh tìm ảnh DR1 quanh tâm này.</p>
+          </div>
+          <figure class="sky-field-preview">
+            <button id="sky-image-enlarge" type="button" data-label="enlargeImage" hidden><span class="sky-image-wrap"><img id="sky-field-image" alt=""><span class="field-center-marker" id="sky-field-marker" aria-hidden="true" hidden></span></span><span class="sky-enlarge-label" data-copy="enlargeImage">Mở ảnh lớn</span></button>
+          </figure>
+          </section>
+        </aside>
+      </div>
+      <dialog id="sky-image-dialog" aria-labelledby="sky-image-title">
+        <div class="dialog-heading"><h2 id="sky-image-title"></h2><button type="button" id="sky-image-close" data-label="close">×</button></div>
+        <div class="sky-image-wrap"><img id="sky-image-expanded" alt=""><span class="field-center-marker" id="sky-image-marker" aria-hidden="true" hidden></span></div>
+        <p id="sky-image-caption"></p>
+      </dialog>
+      <dialog id="archived-sequence" aria-labelledby="archived-title">
+        <div class="dialog-heading"><h2 id="archived-title" data-copy="archivedTitle">Epsilon Indi B · chuỗi DR1 đã lưu</h2><button type="button" id="archived-close" data-label="close">×</button></div>
+        <p data-copy="archivedDescription">Ba ảnh SPHEREx DR1 D6 đã lưu dùng cùng lưới WCS và thang hiển thị. Dùng chuỗi để quan sát vùng trời.</p>
+        <img id="archived-frame" alt="" width="71" height="71" hidden>
+        <p id="archived-time" role="status"></p>
+        <div class="archived-controls">
+          <button type="button" id="archived-play" class="public-action primary" data-copy="archivedPlay" disabled>Phát chuỗi</button>
+          <button type="button" id="archived-prev" class="public-action subtle" data-copy="archivedPrev" disabled>Ảnh trước</button>
+          <button type="button" id="archived-next" class="public-action subtle" data-copy="archivedNext" disabled>Ảnh sau</button>
+        </div>
+        <div class="public-source-links">
+          <a id="archived-fits" target="_blank" rel="noopener noreferrer" data-copy="archivedFits" hidden>FITS khung đang xem ↗</a>
+          <a href="assets/mission/epsilon-sequence/provenance.json" target="_blank" rel="noopener noreferrer" data-copy="archivedMetadata">Nguồn và thông số JSON ↗</a>
+        </div>
+      </dialog>
+    </section>
+  </main>
+  <footer class="public-footer">
+    <span data-copy="team">Dự án độc lập của NoSleepClub</span>
+    <a href="https://irsa.ipac.caltech.edu/Missions/spherex.html" target="_blank" rel="noopener noreferrer" data-copy="irsaSource">Kho dữ liệu NASA/IPAC IRSA ↗</a>
+    <a href="#research" data-copy="researchNav">Tài liệu kiểm chứng</a>
+    <a href="status.html" data-copy="serviceStatus">Trạng thái</a>
+  </footer>
+</div>
+
+<a class="skip-link legacy-surface" href="#workflow-main">Đến nội dung</a>
+<header class="site-header workflow-header legacy-surface"><a class="brand" href="#orbit" data-iris-home data-label="homeLink"><img class="public-logomark" src="assets/mission/spherex-white.svg" alt="" width="56" height="50"><span data-copy="searchTitle">sphere x search</span></a><div class="workflow-top-context"><span id="workflow-context">WISE 0855</span><span class="workflow-source-tag" id="workflow-context-kind">Bộ mẫu</span></div><button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu ☰</button><nav id="main-nav" aria-label="Điều hướng chính"><a href="#home">Dữ liệu</a><a href="#compare-step">Xem ảnh</a><a href="#research">Nghiên cứu</a></nav><button type="button" class="theme-toggle" data-theme-toggle><span aria-hidden="true">☀</span></button><button type="button" class="language-toggle" data-language data-label="language">English</button><a class="repo-link" href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex" target="_blank" rel="noopener noreferrer">GitHub ↗</a></header>
+<aside class="workflow-sidebar legacy-surface"><nav aria-label="Quy trình xử lý" class="workflow-steps"><a href="#home" data-step-link="data"><span>01</span>Dữ liệu</a><a href="#compare-step" data-step-link="compare"><span>02</span>Xem ảnh</a></nav><a class="outline-button" href="#night-sky" data-copy="skyNav">Bầu trời</a><a class="workflow-library-link" href="#research">Kho kiểm chứng ↗</a><button class="text-button" id="guide-open">Hướng dẫn</button><span class="workflow-sidebar-credit">NASA / IPAC IRSA</span></aside>
+<main class="legacy-surface" id="workflow-main" tabindex="-1"><p id="workspace-progress" role="status" hidden></p><p class="workflow-route-status" id="workflow-route-status" role="status" aria-live="polite"></p>
 <section id="home" data-workflow-view="data" aria-labelledby="step-data-title">
 <header class="workflow-page-heading"><span class="workflow-step-label">01 / Dữ liệu</span><h1 id="step-data-title" tabindex="-1">Chọn dữ liệu</h1></header>
 <div class="workflow-source-switch" role="group" aria-label="Nguồn dữ liệu"><button type="button" id="workflow-source-wise" aria-pressed="true">Bộ mẫu WISE 0855</button><button type="button" id="workflow-source-irsa" aria-pressed="false">Tìm tại IRSA</button></div>
-<div id="workflow-data-wise" class="workflow-dataset-card"><div class="workflow-data-thumbnails"><figure><img id="workflow-dataset-before" alt="Ảnh cộng SPHEREx trước" width="64" height="64" hidden><figcaption id="workflow-dataset-before-date">Trước</figcaption></figure><figure><img id="workflow-dataset-after" alt="Ảnh cộng SPHEREx sau" width="64" height="64" hidden><figcaption id="workflow-dataset-after-date">Sau</figcaption></figure></div><div class="workflow-dataset-fields"><span class="workflow-chip">Ảnh thật · QR2</span><h2>WISE 0855−0714</h2><label for="scene-select">Cách cộng ảnh <select id="scene-select" aria-label="Cách cộng ảnh"><option value="coadd-gaia-broad">Phổ rộng · 10 ảnh nguồn/epoch</option><option value="coadd-gaia-strict" selected>Phổ chặt · 2 ảnh nguồn/epoch</option></select></label><div class="coadd-clarifier" id="coadd-clarifier" role="status" aria-live="polite"><strong id="coadd-clarifier-title">Hai epoch, không phải 2/10 thời điểm</strong><p id="coadd-clarifier-copy">Số này là ảnh nguồn được cộng trong mỗi epoch. Đang tải thông tin hai bộ ảnh…</p></div><dl><div><dt>Khoảng thời gian</dt><dd id="hero-baseline">—</dd></div><div><dt>Loại xử lý</dt><dd id="workflow-data-processing">Cộng ảnh theo epoch</dd></div></dl><div id="workflow-wise-load"><div id="load-state" role="status">Đang tải ảnh thật từ SPHEREx…</div><button class="text-button" id="load-retry" hidden>Tải lại trang</button></div></div></div>
+<div id="workflow-data-wise" class="workflow-dataset-card"><div class="workflow-data-thumbnails"><figure><img id="workflow-dataset-before" alt="Ảnh cộng SPHEREx trước" width="64" height="64" hidden><figcaption id="workflow-dataset-before-date">Trước</figcaption></figure><figure><img id="workflow-dataset-after" alt="Ảnh cộng SPHEREx sau" width="64" height="64" hidden><figcaption id="workflow-dataset-after-date">Sau</figcaption></figure></div><div class="workflow-dataset-fields"><span class="workflow-chip">Ảnh thật · QR2</span><h2>WISE 0855−0714</h2><label for="scene-select">Bộ ảnh <select id="scene-select" aria-label="Bộ ảnh"><option value="coadd-gaia-broad">Nhiều ảnh hơn · 10 ảnh mỗi lần</option><option value="coadd-gaia-strict" selected>Phổ gần nhau hơn · 2 ảnh mỗi lần</option></select></label><dl><div><dt>Khoảng thời gian</dt><dd id="hero-baseline">—</dd></div><div><dt>Loại xử lý</dt><dd id="workflow-data-processing">Cộng ảnh theo epoch</dd></div></dl><div id="workflow-wise-load"><div id="load-state" role="status">Đang tải ảnh thật từ SPHEREx…</div><button class="text-button" id="load-retry" hidden>Tải lại trang</button></div></div></div>
 <section class="page-section sky-explorer" id="explore">
 
   <form id="explorer-form" class="explorer-form">
     <label for="explorer-preset">Mục tiêu mẫu<select id="explorer-preset"><option value="custom">Tọa độ tự nhập</option><option value="wise0855" selected>WISE 0855</option><option value="barnard">Barnard’s Star</option><option value="epsilon">Epsilon Indi B</option><option value="rwaur">RW Aurigae</option><option value="rdra">R Draconis</option></select></label>
-    <label for="explorer-ra">RA · độ hoặc giờ:phút:giây<input id="explorer-ra" value="133.79512916666667" required autocomplete="off" spellcheck="false"></label>
-    <label for="explorer-dec">Dec · độ hoặc độ:phút:giây<input id="explorer-dec" value="-7.245147222222222" required autocomplete="off" spellcheck="false"></label>
-    <label for="explorer-fov">Trường nhìn<select id="explorer-fov"><option value="0.06">3,6 phút cung</option><option value="0.12">7,2 phút cung</option><option value="0.02">1,2 phút cung</option></select></label>
-    <label for="explorer-release">Bản dữ liệu<select id="explorer-release"><option value="qr3" selected>QR3 · có thể tìm kiếm</option><option value="dr1">DR1 · có thể tìm kiếm</option><option value="qr2">QR2 · bản lưu trữ, không còn tìm kiếm</option></select></label>
+    <label for="explorer-ra">RA · độ hoặc giờ:phút:giây<input id="explorer-ra" value="133.7601213914074" required autocomplete="off" spellcheck="false"></label>
+    <label for="explorer-dec">Dec · độ hoặc độ:phút:giây<input id="explorer-dec" value="-7.242127941212259" required autocomplete="off" spellcheck="false"></label>
+    <label for="explorer-fov">Trường nhìn<select id="explorer-fov" aria-describedby="explorer-fov-hint"><option value="0.40" selected>24 phút cung</option><option value="0.20">12 phút cung</option><option value="0.10">6 phút cung</option><option value="0.06">3,6 phút cung</option></select><small id="explorer-fov-hint" class="field-hint">Kích thước ảnh mở; tìm quan sát phủ tọa độ tâm.</small></label>
+    <label for="explorer-release">Bản dữ liệu<select id="explorer-release"><option value="dr1">DR1</option><option value="qr3">QR3</option></select></label>
     <label for="explorer-detector">Dải detector<select id="explorer-detector"><option value="6">D6 · 4,42–5,00 µm</option><option value="5">D5 · 3,83–4,41 µm</option><option value="4">D4 · 2,42–3,82 µm</option><option value="3">D3 · 1,63–2,41 µm</option><option value="2">D2 · 1,10–1,62 µm</option><option value="1">D1 · 0,75–1,09 µm</option></select></label>
 
 
-  <details class="workflow-details"><summary id="explorer-date-summary">Khoảng ngày · tùy chọn</summary><label for="explorer-from">Từ ngày · tùy chọn<input id="explorer-from" type="date"></label><label for="explorer-to">Đến ngày · tùy chọn<input id="explorer-to" type="date"></label></details><button id="explorer-search" class="primary-button" type="submit">Tìm và mở ảnh</button><button id="explorer-try-dr1" class="outline-button" type="button" hidden>Thử cùng vùng trời trên DR1</button></form>
+  <details class="workflow-details"><summary id="explorer-date-summary">Khoảng ngày · tùy chọn</summary><label for="explorer-from">Từ ngày · tùy chọn<input id="explorer-from" type="date"></label><label for="explorer-to">Đến ngày · tùy chọn<input id="explorer-to" type="date"></label></details><button id="explorer-search" class="primary-button" type="submit">Tìm và mở ảnh</button></form>
   <p id="explorer-status" role="status" aria-live="polite"></p>
 
 </section>
 <details class="workflow-details" id="workflow-other-scenes"><summary>Ảnh đơn và cấu hình khác</summary><details class="dataset-history"><summary>Ảnh đơn & cấu hình đối chiếu</summary><div id="scene-list" class="scene-list" aria-label="Các cặp ảnh"></div></details></details>
-<div class="workflow-step-actions"><span id="workflow-data-state" role="status">Đang tải bộ mẫu…</span><button class="primary-button" id="workflow-data-next" type="button" disabled>So ảnh <span aria-hidden="true">→</span></button></div></section>
-<section id="compare-step" data-workflow-view="compare" hidden aria-labelledby="step-compare-title"><header class="workflow-page-heading"><div><span class="workflow-step-label">02 / So ảnh</span><h1 id="step-compare-title" tabindex="-1">So ảnh</h1></div><button class="text-button" id="workspace-help">Cách đọc ảnh ?</button></header>
+<div class="workflow-step-actions"><span id="workflow-data-state" role="status">Đang tải bộ mẫu…</span><button class="primary-button" id="workflow-data-next" type="button" disabled>Xem ảnh <span aria-hidden="true">→</span></button></div></section>
+<section id="compare-step" data-workflow-view="compare" hidden aria-labelledby="step-compare-title"><header class="workflow-page-heading"><div><span class="workflow-step-label">02 / Xem ảnh</span><h1 id="step-compare-title" tabindex="-1">Xem ảnh bầu trời</h1></div><button class="text-button" id="workspace-help">Cách đọc ảnh ?</button></header>
 <div class="workflow-compact-context"><strong id="workflow-compare-context">—</strong><a href="#home">Đổi dữ liệu</a></div>
 <div id="workflow-compare-wise"><div class="workflow-view-tools"><span class="unconfirmed" id="science-status">Ước lượng thử nghiệm · chưa hiệu chuẩn</span><button id="evidence-open" class="text-button">Dữ liệu gốc</button></div><section class="workspace-section page-section" id="workspace" aria-busy="true">
     <div class="workspace-grid">
@@ -65,14 +375,15 @@
     <div class="explorer-results-heading"><h3 id="explorer-count"></h3><a id="explorer-upstream" target="_blank" rel="noopener noreferrer">Truy vấn IRSA ↗</a></div>
     <p id="explorer-warning" class="measurement-quality"></p>
 
-    <div class="explorer-grid" id="explorer-display"><div><div class="explorer-image-wrap"><img id="explorer-image" hidden alt="Ảnh quan sát SPHEREx" decoding="async"></div><p id="explorer-frame-label"></p>
-      <div class="explorer-controls"><button type="button" id="explorer-previous" disabled>← Trước</button><label for="explorer-current">Lần quan sát<input type="range" id="explorer-current" min="0" max="0" value="0"></label><button type="button" id="explorer-next" disabled>Sau →</button><button type="button" id="explorer-pin" disabled>Giữ làm ảnh A</button><button type="button" id="explorer-play" disabled>Nhấp nháy A / B</button><button type="button" id="explorer-series-play" disabled>Phát chuỗi</button><label for="explorer-series-rate">Tốc độ<select id="explorer-series-rate"><option value="2000">Chậm</option><option value="1000" selected>Vừa</option><option value="500">Nhanh</option></select></label></div>
-      <p id="explorer-series-status" class="explorer-series-status" role="status" aria-live="polite">Chuỗi phát lần lượt cùng vùng trời theo thời gian; không ghép ảnh thành mosaic.</p>
-      <button type="button" id="explorer-retry" class="outline-button" hidden>Tải lại ảnh</button><p id="explorer-reference">Giữ một ảnh đối chiếu rồi chọn ảnh ở thời điểm khác.</p>
+    <div class="explorer-grid" id="explorer-display"><div><div class="explorer-image-wrap" id="explorer-image-wrap"><img id="explorer-image" hidden alt="Ảnh quan sát SPHEREx" decoding="async"><span id="explorer-target-marker" class="explorer-target-marker" aria-hidden="true" hidden></span></div><p id="explorer-frame-label"></p><p id="explorer-center-status" class="measurement-quality" role="status"></p>
+      <div class="explorer-controls"><button type="button" id="explorer-previous" disabled>← Trước</button><label for="explorer-current">Lần quan sát<input type="range" id="explorer-current" min="0" max="0" value="0"></label><button type="button" id="explorer-next" disabled>Sau →</button><button type="button" id="explorer-pin" disabled>Giữ làm ảnh A</button><button type="button" id="explorer-play" disabled>Nhấp nháy A / B</button><button type="button" id="explorer-timeline" disabled>Tải trước 5 ảnh</button><button type="button" id="explorer-timeline-play" disabled>▶ Phát</button><button type="button" id="explorer-new-sequence" hidden>Đổi 5 ảnh</button></div>
+      <p id="explorer-sequence-summary" class="measurement-quality" role="status"></p>
+      <button type="button" id="explorer-retry" class="outline-button" hidden>Tải lại ảnh</button><p id="explorer-reference">Chọn một lần quan sát hoặc phát chuỗi theo thời gian.</p><p id="explorer-timeline-hint" class="measurement-quality" hidden></p>
 
     </div><div id="explorer-frames" class="explorer-frame-list" aria-label="Các lần quan sát"></div></div>
+    <details class="workflow-details explorer-provenance"><summary>Chi tiết pixel, nguồn FITS và giới hạn</summary><p class="explorer-resolution-note">Mỗi ô là một pixel dữ liệu. Phóng to chỉ làm ô lớn hơn, không thêm chi tiết ảnh.</p><p id="explorer-frame-meta"></p><p id="explorer-frame-hash" class="explorer-hash"></p><div class="explorer-source-links"><a id="explorer-open-full-image" target="_blank" rel="noopener noreferrer" hidden>Mở ảnh full detector ↗</a><a id="explorer-source-fits" target="_blank" rel="noopener noreferrer" hidden>FITS nguồn tại IRSA ↗</a><a id="explorer-download-fits" target="_blank" rel="noopener noreferrer" hidden>Cutout FITS tại IRSA ↗</a></div><p id="explorer-limit" class="explorer-limit">Ảnh dùng chung một lưới tọa độ để dễ xem. Khác biệt về detector, bước sóng, độ nhòe do ống kính (PSF), pixel bị loại và nhiễu có thể làm hình dạng hoặc độ sáng thay đổi. Tọa độ nhập vào chỉ là tâm vùng ảnh, không phải vị trí đã đo của thiên thể. Ảnh thay đổi theo thời gian chưa đủ để xác nhận thiên thể đang chuyển động.</p></details>
   </div></div>
-<div class="workflow-step-actions"><a class="outline-button" href="#home">← Dữ liệu</a><button type="button" class="primary-button" id="workflow-compare-next" disabled>Kiểm tra kết quả →</button></div></section>
+<div class="workflow-step-actions"><a class="outline-button" href="#home">← Đổi dữ liệu</a></div></section>
 <section id="check-step" data-workflow-view="check" hidden aria-labelledby="step-check-title"><header class="workflow-page-heading"><span class="workflow-step-label">03 / Kiểm tra</span><h1 id="step-check-title" tabindex="-1">Kiểm tra kết quả</h1></header>
 <div class="workflow-compact-context"><strong id="workflow-check-context">—</strong><a href="#compare-step">Đổi vùng đang xem</a></div>
 <div class="workflow-decision-warning" id="workflow-check-warning" role="status">Phép đo thử nghiệm · chưa xác nhận chuyển động.</div>
@@ -84,7 +395,7 @@
     </section>
 
 </details><details class="workflow-details" id="workflow-measurement-context"><summary>Phương pháp và chất lượng</summary><p class="motion-qualification">Sai số 1σ theo mô hình có điều kiện; chưa bao phủ mọi sai số hệ thống.</p><p class="motion-qualification">S/N khẩu độ tại vị trí đã fit; có truyền covariance do nội suy. Không phải độ tin cậy phát hiện mù.</p><p id="snr-note"></p><p class="motion-limit" id="motion-limit"></p></details><details class="workflow-details" id="workflow-selection-check"><summary>Tọa độ và sai số của vùng đang chọn</summary><div id="selection-detail" class="selection-detail"></div></details></div>
-<div id="workflow-check-irsa" hidden><dl class="workflow-check-grid"><div><dt>Ảnh A</dt><dd id="workflow-frame-a">—</dd></div><div><dt>Ảnh B</dt><dd id="workflow-frame-b">—</dd></div><div><dt>Thang hiển thị</dt><dd>Cố định giữa các ảnh đã tải</dd></div><div><dt>Căn chỉnh sao / fit chuyển động</dt><dd>Chưa thực hiện</dd></div></dl><details class="workflow-details"><summary>Nguồn ảnh, mask và giới hạn</summary><p id="explorer-frame-meta"></p><p id="explorer-frame-hash" class="explorer-hash"></p><a id="explorer-download-fits" target="_blank" rel="noopener noreferrer">Cutout FITS tại IRSA ↗</a><p class="explorer-limit">Ảnh đặt cùng lưới WCS, chưa căn chỉnh theo sao hay ghép phổ tại nguồn. Đổi độ sáng hoặc hình dạng có thể do bước sóng, PSF và noise. Tâm mẫu WISE/Barnard dự báo cho năm 2026; Epsilon Indi B dùng khung rộng quanh tọa độ ESO lịch sử. Đây là hướng dẫn tìm vùng, chưa phải vị trí đo tại epoch ảnh.</p></details></div>
+<div id="workflow-check-irsa" hidden><dl class="workflow-check-grid"><div><dt>Ảnh A</dt><dd id="workflow-frame-a">—</dd></div><div><dt>Ảnh B</dt><dd id="workflow-frame-b">—</dd></div><div><dt>Thang hiển thị</dt><dd>Cố định giữa các ảnh đã tải</dd></div><div><dt>Căn chỉnh sao / fit chuyển động</dt><dd>Chưa thực hiện</dd></div></dl></div>
 <a class="workflow-evidence-link" href="#research">Xem kho kiểm chứng ↗</a><div class="workflow-step-actions"><a class="outline-button" href="#compare-step">← So ảnh</a><button type="button" class="primary-button" id="workflow-check-next" disabled>Ghi nhận →</button></div></section>
 <section id="review-step" data-workflow-view="review" hidden aria-labelledby="step-review-title"><header class="workflow-page-heading"><span class="workflow-step-label">04 / Ghi nhận</span><h1 id="step-review-title" tabindex="-1">Ghi nhận</h1></header><div class="workflow-compact-context"><strong id="workflow-review-context">—</strong><a href="#compare-step">Xem lại ảnh</a></div><div class="workflow-review-layout"><figure class="workflow-review-preview"><img id="workflow-review-image" alt="Ảnh của bộ dữ liệu đang ghi nhận" hidden><figcaption id="workflow-review-caption"></figcaption></figure><div><div id="workflow-review-wise"><div class="review-form" id="review">
           <h3>Nhận xét</h3>
@@ -117,7 +428,7 @@
   </div>
   <details class="technical-section"><summary>Giới hạn của phép thử này</summary><p>Ảnh gốc được thay bằng tín hiệu tổng hợp; giữ mask, WCS, đăng ký và phương sai quan sát. Nhiễu Gaussian độc lập theo pixel chưa gồm shot noise của nguồn hoặc sai số chung từ căn chỉnh và mẫu điểm sáng. Các điều kiện dùng cùng noise bank nên không được gộp thành nhiều trường độc lập.</p><p>Gaussian là họ toán học khác mẫu fit, chưa phải PSF đo bằng thiết bị. Nguồn khớp ePSF gốc thuận lợi cho nhánh gốc. Chưa khảo sát nguồn chồng khác màu, nhiều khoảng cách, nhiều epoch hoặc completeness; không có ellipse hay tỷ lệ phát hiện đã hiệu chuẩn.</p></details>
   <div class="reference-next"><strong>Tiếp theo: giải thích bias trước khi học lại mẫu.</strong><p>Khóa phép thử tách quy ước diện tích pixel, hình nguồn và mức hấp thụ tín hiệu của template. Chỉ mở phần dành riêng sau khi sửa cơ chế và đạt ngân sách sai lệch lẫn giữ tín hiệu.</p><a href="#shape-validation">Xem gate calibration cũ còn chặn →</a></div>
-  <div class="release-actions"><button type="button" class="text-button" id="signal-retry" hidden>Thử tải lại</button><a href="data/signal-controls/records.json.gz" id="signal-download" download>640 lượt &amp; kiểm toán ↓</a><a href="data/signal-controls/design.json" download>Thiết kế khóa trước khi chạy ↓</a><a href="data/signal-controls/overview.json" download>Tóm tắt ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/SIGNAL_CONTROL_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả, giới hạn &amp; bước tiếp theo ↗</a></div>
+  <div class="release-actions"><button type="button" class="text-button" id="signal-retry" hidden>Thử tải lại</button><a href="data/signal-controls/records.json.gz" id="signal-download" download>640 lượt &amp; kiểm toán ↓</a><a href="data/signal-controls/design.json" download>Thiết kế khóa trước khi chạy ↓</a><a href="data/signal-controls/overview.json" download>Tóm tắt ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/SIGNAL_CONTROL_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả, giới hạn &amp; bước tiếp theo ↗</a></div>
  </div></details><details class="technical-section reference-study" id="shape-validation" data-report-root="shape-validation" hidden><summary>Hiệu chỉnh mẫu điểm sáng · gate calibration cũ</summary>
  <div class="linked-study reference-content shape-content">
   <h3>Mô hình tốt hơn có đo đúng hơn?</h3>
@@ -142,7 +453,7 @@
      <details class="technical-section"><summary>Đọc các chỉ số số học</summary><div class="evidence-table linked-table" tabindex="0" role="region" aria-label="Đạo hàm tại điểm fit hiệu chỉnh, cuộn ngang"><table><caption>Tại điểm fit hiệu chỉnh đã lưu, bước sai phân 0,001 pixel chung. F là tổng bình phương residual có trọng số; các đạo hàm không phải sai số vị trí.</caption><thead><tr><th scope="col">ePSF</th><th scope="col">Trọng số</th><th scope="col">Độ dốc lớn nhất · F/pixel</th><th scope="col">Eigenvalue Hessian nhỏ nhất · F/pixel²</th></tr></thead><tbody id="profile-numeric-rows"></tbody></table></div></details>
     </div>
     <p>Hai sao focus được chọn sau khi gate thất bại. Độ cong dương tại các ứng viên không xác nhận nguồn thật hoặc độ chính xác; lưới hữu hạn có thể bỏ sót cấu trúc. Chưa thay phép đo WISE 0855.</p>
-    <div class="release-actions"><button type="button" class="text-button" id="profile-retry" hidden>Thử tải lại</button><a href="data/profile-landscape/records.json.gz" id="profile-download" download>112 bản ghi &amp; kiểm toán ↓</a><a href="data/profile-landscape/overview.json" download>Tóm tắt ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/PROFILE_LANDSCAPE_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả, giới hạn &amp; bước tiếp theo ↗</a></div>
+    <div class="release-actions"><button type="button" class="text-button" id="profile-retry" hidden>Thử tải lại</button><a href="data/profile-landscape/records.json.gz" id="profile-download" download>112 bản ghi &amp; kiểm toán ↓</a><a href="data/profile-landscape/overview.json" download>Tóm tắt ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/PROFILE_LANDSCAPE_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả, giới hạn &amp; bước tiếp theo ↗</a></div>
    </div>
   </details>
   <h4>Sai số chung giữa các sao đã được tính đến chưa?</h4>
@@ -151,7 +462,7 @@
   <details class="technical-section"><summary>Xem từng sao và các giả định sai số</summary><div class="evidence-table linked-table" tabindex="0" role="region" aria-label="Sai số tham chiếu theo từng sao"><table><caption>Chẩn đoán baseline cũ; không phải độ phủ đã hiệu chuẩn. Sao thiếu kết quả vẫn nằm trong bảng.</caption><thead><tr><th scope="col">Gaia source ID</th><th scope="col">Ảnh /20</th><th scope="col">Chi² / bậc tự do</th></tr></thead><tbody id="shared-source-rows"></tbody></table></div><p>Pixel dùng chung và sai số Gaia theo thời gian được giữ trong ma trận. Trọng số, đăng ký cũ và tọa độ nguồn chồng vẫn được giữ cố định; ảnh hưởng nhiễu của các bước này còn thiếu. Giá trị trên chưa phải tổng sai số của phép đo.</p></details>
   <details class="technical-section"><summary>PSF là gì? Hệ số và giới hạn</summary><p>PSF là hình một điểm sáng tạo ra trên ảnh. Chỉnh hình này có thể đổi vị trí đo được. Ở đây, hệ số được học từ sao riêng rồi khóa trước phép thử vị trí; tâm và tổng tín hiệu được giữ theo quy ước số học.</p><div class="evidence-table linked-table" tabindex="0" role="region" aria-label="Hệ số PSF đã khóa"><table><caption>Sai số cột cuối có điều kiện theo trọng số và mô hình đã giữ cố định; chưa được kiểm định độ phủ.</caption><thead><tr><th scope="col">Hệ số</th><th scope="col">Giá trị</th><th scope="col">Đơn vị</th><th scope="col">Sai số có điều kiện</th></tr></thead><tbody id="shape-coefficient-rows"></tbody></table></div><p>Tất cả sao và ảnh đã được mở trong các bước phát triển trước. Đối chứng tổng hợp mới kiểm tra giữ tín hiệu có điều kiện; bias và báo nhầm trên bầu trời mới vẫn chưa được kiểm chứng. Ngưỡng nhận nguồn cũ chưa được hiệu chuẩn lại cho PSF hiệu chỉnh.</p></details>
   <div class="reference-next"><strong>Tiếp theo: giữ tín hiệu và đo đủ sai số.</strong><p>Kiểm tra phụ thuộc nền, pha pixel, nguồn chồng và đăng ký chung trước khi khóa evaluator cho 12 trường calibration, 12 validation và 6 holdout còn chưa mở.</p><a href="#workspace">Trở lại ảnh WISE 0855 →</a></div>
-  <div class="release-actions"><button type="button" class="text-button" id="shape-retry" hidden>Tải lại báo cáo</button><a href="data/shape-correction/overview.json" download>Tóm tắt bước học ↓</a><a href="data/shape-correction/coefficient-seal.json" download>Hệ số đã khóa ↓</a><a href="data/shape-correction/calibration-records.json.gz" id="shape-learn-download" download>Audit bước học ↓</a><a href="data/shape-point-check/overview.json" download>Tóm tắt vị trí ↓</a><a href="data/shape-point-check/records.json.gz" id="shape-point-download" download>Audit vị trí ↓</a><a href="data/reference-covariance/overview.json" download>Tóm tắt covariance ↓</a><a href="data/reference-covariance/records.json.gz" id="shared-reference-download" download>Audit covariance ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/SHAPE_REFERENCE_RESULTS.md" target="_blank" rel="noopener noreferrer">Phương pháp &amp; kết quả ↗</a></div>
+  <div class="release-actions"><button type="button" class="text-button" id="shape-retry" hidden>Tải lại báo cáo</button><a href="data/shape-correction/overview.json" download>Tóm tắt bước học ↓</a><a href="data/shape-correction/coefficient-seal.json" download>Hệ số đã khóa ↓</a><a href="data/shape-correction/calibration-records.json.gz" id="shape-learn-download" download>Audit bước học ↓</a><a href="data/shape-point-check/overview.json" download>Tóm tắt vị trí ↓</a><a href="data/shape-point-check/records.json.gz" id="shape-point-download" download>Audit vị trí ↓</a><a href="data/reference-covariance/overview.json" download>Tóm tắt covariance ↓</a><a href="data/reference-covariance/records.json.gz" id="shared-reference-download" download>Audit covariance ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/SHAPE_REFERENCE_RESULTS.md" target="_blank" rel="noopener noreferrer">Phương pháp &amp; kết quả ↗</a></div>
  </div></details><details class="technical-section reference-study" id="reference-presence" data-report-root="reference-presence" hidden><summary>Kiểm nghiệm mới · sao thật và khả năng nhận nguồn</summary>
   <div class="linked-study reference-content">
    <h3>Kiểm tra vị trí.<br>Kiểm tra cả khi không có mục tiêu.</h3>
@@ -177,7 +488,7 @@
     <details class="technical-section"><summary>Giới hạn và điều kiện đã khóa</summary><p>Hai ca không có mục tiêu phải đạt cận báo nhầm ≤1%. Hai ca sáng 600 µJy phải đạt cận thu hồi ≥80%; mức 300 µJy chỉ báo cáo. Cả hai ePSF và lưới tìm 441 vị trí được tính chung khi học ngưỡng. Cấu hình và ngưỡng đã ghi vào Git trước lượt kiểm tra riêng.</p><p>Tất cả mô phỏng dùng một hình học ảnh đã mở, nguồn Gaussian và noise có điều kiện. Trọng số dùng VARIANCE quan sát; không dùng sai số nguồn từ truth. Nguồn lân cận vẫn có mặt trong ca không có mục tiêu. Kết quả không thay thế kiểm định trên bầu trời thật hoặc hiệu chuẩn sai số chuyển động.</p></details>
    </section>
    <div class="reference-next"><strong>Tiếp theo: kiểm chứng hiệu chỉnh ePSF và sai số chung.</strong><p>Cần tập học riêng, kiểm tra tín hiệu còn giữ được và covariance căn chỉnh trước khi mở 12 trường calibration, 12 validation và 6 holdout.</p><a href="#shape-validation">Xem hiệu chỉnh PSF &amp; sai số chung →</a></div>
-   <div class="release-actions"><button type="button" class="text-button" id="reference-retry" hidden>Tải lại hai báo cáo</button><a href="data/reference-stars/overview.json" download>Tóm tắt sao thật ↓</a><a href="data/reference-stars/records.json.gz" id="rstar-download" download>840 bản ghi sao thật ↓</a><a href="data/source-presence/overview.json" download>Tóm tắt mô phỏng ↓</a><a href="data/source-presence/records.json.gz" id="presence-download" download>7.992 lượt mô phỏng ↓</a><a href="data/source-presence/threshold.json" download>Ngưỡng đã khóa ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/REFERENCE_PRESENCE_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả &amp; giới hạn ↗</a></div>
+   <div class="release-actions"><button type="button" class="text-button" id="reference-retry" hidden>Tải lại hai báo cáo</button><a href="data/reference-stars/overview.json" download>Tóm tắt sao thật ↓</a><a href="data/reference-stars/records.json.gz" id="rstar-download" download>840 bản ghi sao thật ↓</a><a href="data/source-presence/overview.json" download>Tóm tắt mô phỏng ↓</a><a href="data/source-presence/records.json.gz" id="presence-download" download>7.992 lượt mô phỏng ↓</a><a href="data/source-presence/threshold.json" download>Ngưỡng đã khóa ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/REFERENCE_PRESENCE_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả &amp; giới hạn ↗</a></div>
   </div>
  </details><details class="technical-section neighbor-study" id="neighbor-intervention" data-report-root="neighbor-intervention" hidden><summary>Tách thử nguồn chồng, nền và ePSF · 288 lượt</summary>
   <div class="linked-study neighbor-content">
@@ -197,7 +508,7 @@
    <p id="neighbor-controls-note" class="linked-note"></p>
    <figure class="linked-figure"><div class="linked-chart-scroll" tabindex="0" role="region" aria-label="Biểu đồ sai lệch ghép cặp của đối chứng, có thể cuộn ngang"><img id="neighbor-control-chart" hidden alt="So sai lệch vector của từng draw giữa hai cách ràng buộc" loading="lazy" width="900" height="560"></div><figcaption>Giữ mọi cặp fit được kể cả chưa qua sàng lọc số. Điểm dưới đường chéo có sai lệch nhỏ hơn ở nhánh không âm trong draw đó; chưa chứng minh hiệu quả trên nguồn thật.</figcaption></figure>
    <details class="technical-section"><summary>Giới hạn của đối chứng và bước tiếp theo</summary><p>64 draw chỉ dùng một geometry đã mở. Nền Gaussian dùng VARIANCE gốc làm thang noise; variance đó có thể đã gồm photon noise nguồn thật. Source-Poisson mới là ramp lý tưởng theo gain/timing có điều kiện, chưa tách sạch ngân sách noise detector.</p><p>Fitter nhận phương sai nguồn oracle từ truth của control, chưa phải cách ước lượng sai số trên dữ liệu chưa biết nguồn. PSF Gaussian không phải đo PSF SPHEREx. Chưa có covariance, coverage hiệu chuẩn, time model theo từng ảnh hay uncertainty căn chỉnh chung. Không chọn mô hình từ pilot này để thay mặc định.</p><p>Bước tiếp: kiểm nguồn lân cận/ePSF trên sao thật giữ ngoài xây PSF, nối chuyển động theo từng exposure và lượng hóa bias trước hiệu chuẩn. Evaluator, miền hỗ trợ, gate và overlap phải khóa trước 12 trường calibration, 12 validation và 6 holdout cuối.</p></details>
-   <div class="release-actions"><button class="text-button" id="neighbor-retry" hidden>Tải lại báo cáo</button><a href="data/neighbor-intervention/overview.json" download>Tóm tắt & nguồn ↓</a><a href="data/neighbor-intervention/development.json" download>32 lượt ảnh thật · 19,2 MB ↓</a><a href="data/neighbor-intervention/controls.json" download>64 draw · 5,2 MB ↓</a><a href="data/neighbor-intervention/design.json" download>Protocol đã khóa ↓</a><a id="neighbor-chart-download" href="data/neighbor-intervention/real-sensitivity-strict.svg" download>Biểu đồ vector SVG ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/NEIGHBOR_INTERVENTION_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả & giới hạn ↗</a><a href="#reference-presence">Kiểm nghiệm sao thật &amp; nhận nguồn →</a><a href="#workspace">Trở lại ảnh WISE 0855 ↑</a></div>
+   <div class="release-actions"><button class="text-button" id="neighbor-retry" hidden>Tải lại báo cáo</button><a href="data/neighbor-intervention/overview.json" download>Tóm tắt & nguồn ↓</a><a href="data/neighbor-intervention/development.json" download>32 lượt ảnh thật · 19,2 MB ↓</a><a href="data/neighbor-intervention/controls.json" download>64 draw · 5,2 MB ↓</a><a href="data/neighbor-intervention/design.json" download>Protocol đã khóa ↓</a><a id="neighbor-chart-download" href="data/neighbor-intervention/real-sensitivity-strict.svg" download>Biểu đồ vector SVG ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/NEIGHBOR_INTERVENTION_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả & giới hạn ↗</a><a href="#reference-presence">Kiểm nghiệm sao thật &amp; nhận nguồn →</a><a href="#workspace">Trở lại ảnh WISE 0855 ↑</a></div>
   </div>
  </details><section class="linked-study" id="linked-flux" aria-labelledby="linked-heading" aria-busy="true" data-report-root="linked-flux" hidden>
   <div class="linked-heading"><div><span class="section-step">WISE 0855 · đối chứng trên dữ liệu đã mở</span><h3 id="linked-heading">Đổi mô hình,<br>vector đổi bao nhiêu?</h3></div><label for="linked-configuration">Bộ ảnh đối chứng<select id="linked-configuration" aria-label="Bộ ảnh đối chứng"><option value="strict" selected>Chặt · 2 ảnh mỗi đợt</option><option value="broad">Rộng · 10 ảnh mỗi đợt</option></select></label></div>
@@ -209,7 +520,7 @@
   <p id="linked-note" class="linked-note"></p>
   <details class="technical-section" id="linked-mode-details"><summary>Vì sao hai nghiệm khiến sai số chưa đáng tin?</summary><p>Ở epoch sau của bộ ảnh chặt, hai vị trí khác nhau có chi phí fit gần nhau. Covariance quanh một vị trí không mô tả được sự phân vân giữa cả hai. Đây là các nghiệm của mô hình, chưa xác định là hai nguồn thiên văn.</p><div id="linked-mode-content"><p id="linked-mode-status" role="status">Đang tải tóm tắt chẩn đoán tại các nghiệm đã lưu.</p><div class="evidence-table"><table><thead><tr><th scope="col">Exposure</th><th scope="col">Δχ² · độ sáng riêng</th><th scope="col">Δχ² · độ sáng theo phổ</th></tr></thead><tbody id="linked-mode-rows"></tbody></table></div><p>Δχ² là chi phí tại nghiệm cạnh tranh trừ nghiệm tốt nhất trong từng nhánh. Các phần có dấu trái nhau; ở nhánh phổ, hai ảnh cùng xác định một biên độ nên không phải hai phép đo độc lập.</p></div><p>Mỗi ảnh có ba template nguồn nền cố định. Ở nghiệm gần một template catalog hơn, tỷ lệ thông tin nguồn còn lại sau phép chiếu thấp hơn. Quan hệ này phù hợp về hình học; cần phép thử can thiệp để xác định nguyên nhân. IRSA cho phép dùng ePSF mới với ảnh QR2 cũ; residual và bias trên WISE, biến thiên phổ, diện tích pixel calibration và sai số căn chỉnh chung vẫn cần kiểm chứng.</p></details>
   <details class="technical-section"><summary>Phương pháp và phạm vi được kiểm tra</summary><p>Protocol khóa ở cfb9d6a trước khi chạy: 2 bộ ảnh × 7 nhánh × 2 epoch. Bộ chặt là tập con của bộ rộng; toàn bộ dùng 20 exposure đã mở. Renderer chuẩn hóa ePSF trước mask, dùng WCS nguồn và diện tích góc pixel có đơn vị. PRISM và response lab R7 chỉ tạo ràng buộc phổ có điều kiện; quy ước màu calibration chính thức vẫn chưa xác minh.</p><p>Đủ các lượt lỗi và lý do từ chối được giữ trong JSON. Kiểm tra solver chỉ xét hội tụ, biên, rank và nghiệm cạnh tranh. Covariance có điều kiện bỏ qua các hệ thống chung, chưa có mức phủ hiệu chuẩn; chưa đổi estimator mặc định hoặc mở 30 trường mới.</p></details>
-  <div class="release-actions"><button class="text-button" id="linked-retry" hidden>Tải lại đối chứng</button><a href="data/linked-flux/overview.json" download>Tóm tắt & hash ↓</a><a href="data/linked-flux/development.json" download>28 lượt đầy đủ · 4,8 MB ↓</a><a href="data/linked-flux/design.json" download>Protocol đã khóa ↓</a><a href="data/linked-flux/mode-diagnostics.json" download>Replay các nghiệm ↓</a><a href="data/linked-flux/sensitivity-strict.svg" id="linked-download-chart" download>Biểu đồ SVG ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/WISE_LINKED_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả & bước tiếp theo ↗</a><a href="#workspace">Xem lại vùng trên ảnh thật ↑</a><a href="#neighbor-intervention">Tách thử nguồn chồng, nền và ePSF →</a></div>
+  <div class="release-actions"><button class="text-button" id="linked-retry" hidden>Tải lại đối chứng</button><a href="data/linked-flux/overview.json" download>Tóm tắt & hash ↓</a><a href="data/linked-flux/development.json" download>28 lượt đầy đủ · 4,8 MB ↓</a><a href="data/linked-flux/design.json" download>Protocol đã khóa ↓</a><a href="data/linked-flux/mode-diagnostics.json" download>Replay các nghiệm ↓</a><a href="data/linked-flux/sensitivity-strict.svg" id="linked-download-chart" download>Biểu đồ SVG ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/WISE_LINKED_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả & bước tiếp theo ↗</a><a href="#workspace">Xem lại vùng trên ảnh thật ↑</a><a href="#neighbor-intervention">Tách thử nguồn chồng, nền và ePSF →</a></div>
  <details class="workflow-details"><summary>Phương pháp và giới hạn</summary><p>Mỗi mô hình ước lượng vị trí từ cùng pixel. So độ đổi giữa hai lần chụp giúp biết kết quả nhạy đến đâu với giả định về độ sáng và bước sóng.</p></details></section><section class="page-section validation-intro" id="validation" aria-labelledby="readiness-heading" aria-busy="true" data-report-root="validation" hidden>
  <div class="section-heading"><div><span class="section-step">Kiểm chứng hiện tại · 0.10</span><h2 id="readiness-heading">Đo đúng trước khi kết luận.</h2></div><span class="unconfirmed">Goal đang thực hiện · chưa đạt khoa học</span></div>
 
@@ -227,8 +538,8 @@
  <p id="continuous-epsf-note">Đang tải đối chứng ePSF. Đây là thí nghiệm phát triển trên các trường đã mở.</p>
  <div class="evidence-table"><table><thead><tr><th>Trường</th><th>S/N mỗi ảnh</th><th>RMS cũ → mới</th><th>Ellipse GN cũ 68%</th><th>Ellipse profile mới 68%</th><th>Cùng đạt quality gate</th></tr></thead><tbody id="continuous-epsf-rows"></tbody></table></div>
  <p>Cùng 64 lượt noise mỗi hàng; GN và profile là hai cách ước lượng covariance. S/N 2 đứng yên, S/N 4 có dịch chuyển. Thí nghiệm chưa tách riêng hai yếu tố này, chưa thêm shot noise của nguồn và chưa kiểm định PSF vật lý.</p>
- <a href="data/continuous-epsf/development-summary.json" download>Từng lượt, covariance & hash ↓</a> · <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/CONTINUOUS_EPSF_RESULTS.md" target="_blank" rel="noopener">Báo cáo đối chứng ↗</a>
- <p>Đối chứng tại vị trí nguồn giả đã biết: ở S/N 2, thông tin Gauss–Newton lớn gấp 1,48–1,56 lần chuẩn Fisher trong mô phỏng khớp template. Đây chưa phải độ phủ của centroid fit. <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/FLUX_INFORMATION_RESULTS.md" target="_blank" rel="noopener">Cơ chế, giới hạn & phép thử tiếp theo ↗</a> · <a href="data/flux-information/development-summary.json" download>Toàn bộ đối chứng ↓</a></p>
+ <a href="data/continuous-epsf/development-summary.json" download>Từng lượt, covariance & hash ↓</a> · <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/codex/production-readiness/docs/CONTINUOUS_EPSF_RESULTS.md" target="_blank" rel="noopener">Báo cáo đối chứng ↗</a>
+ <p>Đối chứng tại vị trí nguồn giả đã biết: ở S/N 2, thông tin Gauss–Newton lớn gấp 1,48–1,56 lần chuẩn Fisher trong mô phỏng khớp template. Đây chưa phải độ phủ của centroid fit. <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/codex/production-readiness/docs/FLUX_INFORMATION_RESULTS.md" target="_blank" rel="noopener">Cơ chế, giới hạn & phép thử tiếp theo ↗</a> · <a href="data/flux-information/development-summary.json" download>Toàn bộ đối chứng ↓</a></p>
  </details>
  <h3>Vùng sai số còn quá nhỏ.</h3>
 
@@ -237,21 +548,21 @@
  <div class="benchmark-toolbar"><label for="sandwich-level">Mức danh nghĩa<select id="sandwich-level" aria-label="Mức danh nghĩa"><option value="50">50%</option><option value="68" selected>68%</option><option value="95">95%</option></select></label><label for="sandwich-selection">Lượt được tính<select id="sandwich-selection" aria-label="Lượt được tính"><option value="all_attempts">Toàn bộ lượt thử</option><option value="accepted">Qua quality gate</option></select></label></div>
  <p id="sandwich-note" role="status" aria-live="polite">Mở để tải kết quả.</p>
  <div class="evidence-table"><table><caption>Tỷ lệ vector thật nằm trong vùng sai số · chỉ covariance centroid</caption><thead><tr><th scope="col">Trường</th><th scope="col">S/N mỗi ảnh</th><th scope="col">GN</th><th scope="col">H</th><th scope="col">Sandwich</th><th scope="col">Diện tích 68% GN / H / sandwich (″²)</th><th scope="col">RMS lỗi vector (″)</th></tr></thead><tbody id="sandwich-rows"></tbody></table></div>
- <p>Covariance mới chưa bao gồm đầy đủ thay đổi trọng số robust, lỗi sao tham chiếu hay PSF vật lý. Nguồn S/N 2 đứng yên, S/N 4 có chuyển động; hai ca không tách riêng tác động độ sáng. <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/SANDWICH_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả và giới hạn ↗</a></p>
- <p>Bước tiếp: khóa giao thức cho 12 trường calibration, 12 validation và 6 holdout cuối. Mới chọn tọa độ, chưa đo. <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/INDEPENDENT_FIELD_SELECTION.md" target="_blank" rel="noopener noreferrer">Xem kế hoạch 30 trường ↗</a> · <a href="data/independent-fields/selection.json" download>Danh sách & hash ↓</a> · <a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/ASTROMETRIC_TIME_MODEL.md" target="_blank" rel="noopener noreferrer">Audit thời gian từng ảnh ↗</a></p>
+ <p>Covariance mới chưa bao gồm đầy đủ thay đổi trọng số robust, lỗi sao tham chiếu hay PSF vật lý. Nguồn S/N 2 đứng yên, S/N 4 có chuyển động; hai ca không tách riêng tác động độ sáng. <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/SANDWICH_RESULTS.md" target="_blank" rel="noopener noreferrer">Kết quả và giới hạn ↗</a></p>
+ <p>Bước tiếp: khóa giao thức cho 12 trường calibration, 12 validation và 6 holdout cuối. Mới chọn tọa độ, chưa đo. <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/INDEPENDENT_FIELD_SELECTION.md" target="_blank" rel="noopener noreferrer">Xem kế hoạch 30 trường ↗</a> · <a href="data/independent-fields/selection.json" download>Danh sách & hash ↓</a> · <a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/ASTROMETRIC_TIME_MODEL.md" target="_blank" rel="noopener noreferrer">Audit thời gian từng ảnh ↗</a></p>
  <div class="release-actions"><button id="sandwich-retry" class="text-button" hidden>Tải lại kết quả</button><a href="data/sandwich/overview.json" download>Tóm tắt & nguồn ↓</a><a href="data/sandwich/development-summary.json" download>768 lượt đầy đủ · 8,2 MB ↓</a><a href="data/sandwich/design.json" download>Thiết kế đã khóa ↓</a></div>
  </details>
  <details class="technical-section" id="pixel-quality-audit"><summary>Kiểm tra chất lượng pixel · mask và gain</summary>
  <p>Bản hiển thị mới loại vùng FULLSAMPLE. Trong 31 cutout WISE đã kiểm tra không có pixel mang cờ này. Audit gain tìm thấy một pixel gain âm chưa có flag, ngoài vùng prior ±5 pixel; chưa đo lại vector hoặc xác định ảnh hưởng khoa học.</p>
  <p>Đơn vị, UUID và hash gain đã đối chiếu; orientation vẫn là suy luận từ các snapshot pipeline công khai. Chưa dùng audit này để chứng nhận độ chính xác.</p>
- <div class="release-actions"><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/SCIENCE_MASK_AUDIT.md" target="_blank" rel="noopener noreferrer">Audit mask ↗</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/NATIVE_GAIN_BINDING.md" target="_blank" rel="noopener noreferrer">Audit gain & giới hạn ↗</a><a href="data/mask-audit/development-audit.json" download>Mask, header & hash ↓</a><a href="data/native-gain/development-audit.json" download>Gain từng ảnh & nguồn ↓</a></div>
+ <div class="release-actions"><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/SCIENCE_MASK_AUDIT.md" target="_blank" rel="noopener noreferrer">Audit mask ↗</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/NATIVE_GAIN_BINDING.md" target="_blank" rel="noopener noreferrer">Audit gain & giới hạn ↗</a><a href="data/mask-audit/development-audit.json" download>Mask, header & hash ↓</a><a href="data/native-gain/development-audit.json" download>Gain từng ảnh & nguồn ↓</a></div>
  </details>
- <div class="release-actions"><a href="data/diagnostics/bias-overview.json" download>Chẩn đoán, từng lượt & hash ↓</a><a href="data/explorer-check/coverage.json" download>Năm mục tiêu, URL & hash ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/PRODUCTION_READINESS.md" target="_blank" rel="noopener noreferrer">20 tiêu chí nghiệm thu ↗</a><a href="#research-history">Mở lịch sử thí nghiệm ↓</a></div>
+ <div class="release-actions"><a href="data/diagnostics/bias-overview.json" download>Chẩn đoán, từng lượt & hash ↓</a><a href="data/explorer-check/coverage.json" download>Năm mục tiêu, URL & hash ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/PRODUCTION_READINESS.md" target="_blank" rel="noopener noreferrer">20 tiêu chí nghiệm thu ↗</a><a href="#research-history">Mở lịch sử thí nghiệm ↓</a></div>
  <details class="technical-section" id="spectral-reference"><summary>Phổ JWST độc lập · kiểm tra trước khi ghép ảnh</summary>
  <p>Cùng nhìn một ngôi sao qua các dải màu hồng ngoại khác nhau có thể cho độ sáng khác nhau. Đã tải phổ JWST/NIRSpec thật của WISE 0855 và đáp ứng phòng thí nghiệm SPHEREx R7 để kiểm tra điều này.</p>
  <p><strong>102/102 cấu hình tính được, 0/102 đủ toàn dải.</strong> Phổ JWST còn thiếu hỗ trợ ở cuối dải. Phần trọng số thiếu 0,014–0,159% không phải tỷ lệ sai số thông lượng. Chưa dùng kết quả này để sửa vị trí hoặc giảm sai số công bố.</p>
  <p>Phổ PRISM bổ sung có mẫu hợp lệ kẹp đoạn thiếu. <a href="#linked-flux">Đối chứng flux mới</a> dùng riêng PRISM cho từng ảnh WISE; không ghép hai phổ hay tính lại bộ 102 cấu hình G395M. Khác biệt độ phân giải và chuẩn màu calibration vẫn chưa được kiểm chứng.</p>
- <div class="release-actions"><a href="data/spectral-response/v2-development-audit.json" download>102 cấu hình, phần thiếu & hash ↓</a><a href="data/spectral-response/v2-design.json" download>Cấu hình tái lập ↓</a><a href="data/external/wise0855-sed-reference.json" download>Nguồn phổ JWST ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/SPECTRAL_REFERENCE_V2.md" target="_blank" rel="noopener noreferrer">Phương pháp & lỗi đã sửa ↗</a></div>
+ <div class="release-actions"><a href="data/spectral-response/v2-development-audit.json" download>102 cấu hình, phần thiếu & hash ↓</a><a href="data/spectral-response/v2-design.json" download>Cấu hình tái lập ↓</a><a href="data/external/wise0855-sed-reference.json" download>Nguồn phổ JWST ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/SPECTRAL_REFERENCE_V2.md" target="_blank" rel="noopener noreferrer">Phương pháp & lỗi đã sửa ↗</a></div>
  <a href="data/external/wise0855-prism-reference.json" download>Nguồn PRISM bổ sung ↓</a>
  </details>
 <details class="workflow-details"><summary>Phương pháp và giới hạn</summary><p>Đã mở truy vấn tọa độ và kiểm tra ảnh thật của năm mục tiêu. Phép đo chuyển động vẫn đang được kiểm định; mọi số đo WISE mặc định là kết quả có điều kiện.</p><p>Giữ nguyên phép đo 0.9 để tái hiện lỗi, bỏ từng exposure và thử nguồn giả trên noise Gaussian mới. Mô hình nhiều tham số chưa giải quyết đồng đều sai lệch; chưa xác định nguyên nhân vật lý của w350.</p><p>Vùng ghi “68%” cần chứa đúng vector chuyển động trong khoảng 68% lượt thử. Với nguồn mờ, cách tính mới chỉ đạt 51–57% trên ba trường đã mở. Chưa thay phép đo WISE 0855.</p></details></section><details class="page-section research-history" id="research-history" data-report-root="research-history" hidden><summary>Thí nghiệm đã công bố · 0.5–0.9</summary>
@@ -277,7 +588,7 @@
   <p class="benchmark-explanation">RMS và P90 nhỏ hơn là tốt hơn. 1 pixel = 6,15″. Nguồn giả gồm hai mức sáng và cả đứng yên/dịch chuyển; ellipse chỉ tính nhiễu đo và sai số căn chỉnh theo mô hình.</p>
   <div class="release-status" id="benchmark-positive"></div>
   <details class="technical-section"><summary>Cách đọc và giới hạn</summary><p>RMS đo sai lệch vector giữa hai epoch so với Gaia, không phải độ lệch vị trí tuyệt đối. P90 là mức mà 90% các fit hợp lệ có sai lệch thấp hơn. Cột số fit giữ lại toàn bộ lượt thử; RMS chỉ tính các fit hợp lệ.</p><p>Đây là fit quanh vị trí đã biết. Phép thử chưa đo precision/recall của tìm kiếm mù trên toàn bầu trời. Nguồn giả dùng cùng họ ePSF với mô hình, chưa thêm shot noise; các vùng trong một trường chia sẻ ảnh và không độc lập. Hai cấu hình ở Barnard dùng cùng cặp ảnh, không phải hai kiểm chứng độc lập. Ellipse chưa bao gồm toàn bộ bias nền ảnh/ePSF, và không được hiệu chuẩn lại bằng sao giữ ngoài.</p><p>Đối chứng Barnard dùng chuyển động Gaia, vận tốc xuyên tâm từ SIMBAD và thị sai để tạo dự báo độc lập với fit ảnh. Sai số mô hình dự báo và saturation còn cần kiểm tra. Số đo WISE 0855 đang hiển thị được giữ nguyên.</p></details>
-  <div class="release-actions"><a href="data/benchmark/summary.json" download>Tóm tắt JSON ↓</a><a href="data/benchmark/protocol.json" download>Cấu hình đã khóa ↓</a><a href="#quality-validation">Quality gate & trường mới →</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/EXTERNAL_BENCHMARK.md" target="_blank" rel="noopener noreferrer">Dataset, kết quả và giới hạn ↗</a></div>
+  <div class="release-actions"><a href="data/benchmark/summary.json" download>Tóm tắt JSON ↓</a><a href="data/benchmark/protocol.json" download>Cấu hình đã khóa ↓</a><a href="#quality-validation">Quality gate & trường mới →</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/EXTERNAL_BENCHMARK.md" target="_blank" rel="noopener noreferrer">Dataset, kết quả và giới hạn ↗</a></div>
 </section>
 <section class="page-section validation-intro quality-validation" id="quality-validation" aria-labelledby="quality-heading" aria-busy="true">
   <div class="section-heading"><div><span class="section-step">Quality gate · 0.7.0</span><h2 id="quality-heading">Hội tụ chưa có nghĩa là đúng.</h2></div><span class="unconfirmed" id="quality-verdict">Đang tải kiểm chứng</span></div>
@@ -289,7 +600,7 @@
   <p class="benchmark-explanation">Cũ/mới: fit một nguồn / IR + Huber, dùng cùng bộ gate. RMS chỉ so các lượt chung để thấy thay đổi của phép đo. Số lượt hội tụ và qua gate giữ toàn bộ mẫu số; giảm RMS bằng cách bỏ mẫu khó không đủ để đạt tiêu chí.</p>
   <details class="technical-section"><summary>Gate chặn những gì?</summary><ul id="quality-rejections"></ul><p>Gate kiểm tra solver, biên nghiệm, tín hiệu, χ², residual lõi, pixel hợp lệ và thông tin biên độ còn lại sau khi tách nguồn chồng. Căn chỉnh cần ít nhất 4 sao qua gate outlier. Ngưỡng được khóa trước lượt đánh giá; không dùng sai lệch so với truth để quyết định nhận một phép đo.</p><p>Phép thử dùng phổ rộng, fit quanh vị trí biết trước. Nguồn giả dùng cả ePSF gốc và ePSF làm rộng giả định; chưa thêm shot noise. Covariance còn thiếu các hệ thống chung. Qua gate chưa đồng nghĩa đã phát hiện chuyển động, và không tự thay số đo WISE 0855.</p></details>
   <details class="technical-section"><summary>Điều đã học từ các trường cũ</summary><div class="quality-cases" id="quality-cases"></div><p>Đây là dữ liệu phát triển đã mở; kết quả này không được tính như kiểm chứng mới.</p></details>
-  <div class="release-actions"><a href="#covariance-validation">Hiệu chuẩn sai số & trường mới →</a><a href="data/quality/overview.json" download>Tóm tắt & hash ↓</a><a href="data/quality/protocol.json" download>Protocol đã khóa ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/QUALITY_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp, kết quả & giới hạn ↗</a></div>
+  <div class="release-actions"><a href="#covariance-validation">Hiệu chuẩn sai số & trường mới →</a><a href="data/quality/overview.json" download>Tóm tắt & hash ↓</a><a href="data/quality/protocol.json" download>Protocol đã khóa ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/QUALITY_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp, kết quả & giới hạn ↗</a></div>
 </section>
 <section class="page-section validation-intro covariance-validation" id="covariance-validation" aria-labelledby="covariance-heading"><div id="covariance-validation-section" aria-busy="true">
   <div class="section-heading"><div><span class="section-step">Hiệu chuẩn sai số · 0.8.0</span><h2 id="covariance-heading">Vùng sai số có bao phủ<br>sai lệch thật?</h2></div><span class="unconfirmed" id="covariance-verdict">Đang tải kiểm chứng</span></div>
@@ -303,7 +614,7 @@
   <div class="evidence-table"><table><thead><tr><th>Trường mới</th><th>Fit được cũ / mới</th><th>RMS cũ → mới</th><th>Qua gate cũ / mới</th><th>Bias mới Đông / Bắc</th><th>Phủ 68% thô → hiệu chuẩn</th><th>Diện tích · trung vị</th><th>Gate cả trường</th></tr></thead><tbody id="covariance-rows"></tbody></table></div>
   <p class="benchmark-explanation" id="covariance-explanation">Cũ / mới: IR + Huber 0.7 / nền bậc hai + ePSF linh hoạt 0.8. RMS so các fit hội tụ chung. Bias, tỷ lệ phủ và diện tích chỉ tính mẫu mới qua gate; số lượt thử được giữ đầy đủ.</p>
   <details class="technical-section"><summary>Cách đọc kết quả và giới hạn</summary><p>RMS nhỏ hơn nghĩa là vector ít sai lệch hơn so với truth. Bias là vector sai lệch trung bình, không phải chuyển động của một thiên thể. Phủ 68% nghĩa là có bao nhiêu vector đúng nằm trong ellipse được dự báo. Diện tích tăng nhiều đồng nghĩa độ chính xác công bố phải thấp hơn.</p><p>Hệ số hiệu chuẩn không thay vị trí đo và không dùng kết quả kiểm định. Đây là hiệu chuẩn thực nghiệm: các nguồn giả chia sẻ nền ảnh và exposure, chỉ có ba trường kiểm định, nên không có bảo đảm xác suất cho mọi vùng trời. Bootstrap theo trường/vùng nền vẫn là chẩn đoán ít mẫu.</p><p>Phổ rộng; fit quanh vị trí biết trước; chưa thêm shot noise của nguồn tiêm. Hình nguồn nhiễu là giả định, chưa phải ePSF đo độc lập. Hàng xóm giữ hình dạng và vị trí cố định; covariance theo Hessian khi độ rộng chạm biên còn xấp xỉ. Chưa chạy hiệu chuẩn này lên WISE 0855 và chưa xác nhận chuyển động.</p></details>
-  <div class="release-actions"><a href="#model-selection">Tách thử nền/ePSF & hiệu chuẩn theo nhóm →</a><a href="data/covariance/overview.json" download>Tóm tắt & hash ↓</a><a href="data/covariance/validation-protocol.json" download>Protocol đã khóa ↓</a><a href="data/covariance/calibrator.json" download>Hệ số hiệu chuẩn ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/COVARIANCE_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp & kết quả ↗</a><a href="#reference-presence">Kiểm nghiệm sao thật &amp; nhận nguồn →</a><a href="#workspace">Trở lại ảnh WISE 0855 ↑</a></div>
+  <div class="release-actions"><a href="#model-selection">Tách thử nền/ePSF & hiệu chuẩn theo nhóm →</a><a href="data/covariance/overview.json" download>Tóm tắt & hash ↓</a><a href="data/covariance/validation-protocol.json" download>Protocol đã khóa ↓</a><a href="data/covariance/calibrator.json" download>Hệ số hiệu chuẩn ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/COVARIANCE_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp & kết quả ↗</a><a href="#reference-presence">Kiểm nghiệm sao thật &amp; nhận nguồn →</a><a href="#workspace">Trở lại ảnh WISE 0855 ↑</a></div>
 </div></section>
 <section class="page-section validation-intro ablation-validation" id="model-selection" aria-labelledby="ablation-heading" aria-busy="true">
   <div class="section-heading"><div><span class="section-step">Tách thử nền / ePSF · 0.9.0</span><h2 id="ablation-heading">Thêm tham số có giúp<br>đo đúng hơn?</h2></div><span class="unconfirmed" id="ablation-verdict">Đang tải kiểm chứng</span></div>
@@ -324,11 +635,46 @@
   <div class="evidence-table"><table><thead><tr><th>Trường kiểm định</th><th>Qua gate / thử</th><th>RMS / P90 · qua gate</th><th>Trong miền / qua gate</th><th>Phủ 68% chung → nhóm</th><th>Diện tích trung vị chung → nhóm</th></tr></thead><tbody id="ablation-validation-rows"></tbody></table></div>
   <details class="technical-section"><summary>Vùng kiểm thử cần người xem lại</summary><div class="ablation-diagnostic" id="ablation-diagnostic"></div></details>
   <details class="technical-section"><summary>Đọc kết quả và giới hạn</summary><p>Nền phẳng là một mặt phẳng nghiêng bậc một; nền bậc hai thêm độ cong. ePSF mô tả hình của một điểm sáng khi máy chụp ghi nhận; bản linh hoạt cho phép làm rộng có giới hạn. Thêm tham số có thể hấp thụ nguồn chồng hoặc noise và làm vị trí kém ổn định.</p><p>Độ phủ 68% là tỷ lệ vector đúng nằm trong ellipse dự báo. Hiệu chuẩn không thay centroid và không trừ bias theo truth. Hai cách chung/theo nhóm dùng cùng point model và tập calibration; chỉ so trên cùng miền được hỗ trợ. Các trường ngoài miền được giữ trong mẫu số và báo từ chối.</p><p>Phép thử quanh vị trí biết trước, dùng phổ rộng, hình nguồn giả định và chưa thêm shot noise của nguồn tiêm. Hàng xóm giữ hình dạng/vị trí cố định, các sai số nền/ePSF chung chưa được propagate đầy đủ. Bốn nhóm vẫn ít trường độc lập; tỷ lệ phủ không phải xác suất đã phát hiện một thiên thể. WISE 0855 chưa dùng phương pháp mới và chưa được xác nhận chuyển động.</p></details>
-  <div class="release-actions"><a href="data/ablation/overview.json" download>Tóm tắt & hash ↓</a><a href="data/ablation/selection.json" download>Quyết định chọn mô hình ↓</a><a href="data/ablation/calibrator.json" download>Hệ số & miền hiệu chuẩn ↓</a><a href="data/ablation/validation-protocol.json" download>Protocol khóa trước kiểm định ↓</a><a href="https://github.com/Tienkhoaa2908/nosleepclub_nasa_spherex_sandbox/blob/main/docs/ABLATION_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp & kết quả ↗</a><a href="#workspace">Trở lại WISE 0855 ↑</a></div>
+  <div class="release-actions"><a href="data/ablation/overview.json" download>Tóm tắt & hash ↓</a><a href="data/ablation/selection.json" download>Quyết định chọn mô hình ↓</a><a href="data/ablation/calibrator.json" download>Hệ số & miền hiệu chuẩn ↓</a><a href="data/ablation/validation-protocol.json" download>Protocol khóa trước kiểm định ↓</a><a href="https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/blob/main/docs/ABLATION_VALIDATION.md" target="_blank" rel="noopener noreferrer">Phương pháp & kết quả ↗</a><a href="#workspace">Trở lại WISE 0855 ↑</a></div>
 </section>
 <details class="workflow-details"><summary>Phương pháp và giới hạn</summary><p>Các kết quả dưới đây được giữ theo phiên bản và thời điểm công bố. Trường đã mở được dùng cho phát triển tiếp theo, không còn là holdout mới.</p></details></details><section class="next-steps page-section" id="next-steps" aria-labelledby="next-heading" data-report-root="next-steps" hidden><div><span class="section-step">Lần kiểm chứng tiếp theo</span><h2 id="next-heading">Tách nguyên nhân sai lệch.<br>Rồi kiểm lại mô hình.</h2><p id="next-summary">Đối chứng tổng hợp giữ đủ 640 lượt: chỉ 70/128 cảnh không nhiễu đạt đủ tiêu chí, dù guard tương đối đạt 64/64. Cần tách quy ước diện tích pixel, sai hình nguồn và nguồn chồng trước khi học lại mô hình; phần dành riêng tiếp tục đóng.</p><a class="text-button" href="#signal-controls">Xem đối chứng mới ↑</a></div><ol><li><strong>Học mẫu điểm sáng bằng tập sao riêng</strong><span>Giữ tâm và flux có nghĩa vật lý; đo sai lệch và giữ tín hiệu trên sao ngoài bước học, kể cả các ca không đạt.</span></li><li><strong>Kiểm chuyển động theo từng ảnh</strong><span>Nối thời gian exposure và bất định căn chỉnh chung; đối chứng cả chuyển động trong mùa và parallax.</span></li><li><strong>Hiệu chuẩn rồi kiểm định riêng</strong><span>Khóa evaluator, ngân sách sai số, gate và overlap trước 12 trường calibration, 12 validation và 6 holdout cuối.</span></li></ol></section></div></section>
 </main>
-<footer class="workflow-footer"><span>NoSleepClub · NASA Space Apps 2026</span><span>Dự án độc lập</span></footer>
-<dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-heading"><h2 id="guide-title">Quy trình xử lý</h2><button id="guide-close" aria-label="Đóng hướng dẫn">×</button></div><div class="guide-layout"><figure><img src="assets/compare-guide-canva.webp" alt="Minh họa hai trường sao với một điểm đổi vị trí" width="1600" height="899"><figcaption>Minh họa nghệ thuật · Canva. Ảnh quan sát thật ở bước So ảnh.</figcaption></figure><div><ol><li><strong>Chọn dữ liệu.</strong> Dùng bộ mẫu WISE 0855 hoặc tìm ảnh IRSA theo tọa độ.</li><li><strong>So ảnh.</strong> Với IRSA, giữ ảnh A rồi chọn ảnh B. Nhấp nháy để tìm vùng khác nhau.</li><li><strong>Kiểm tra.</strong> Xem nguồn ảnh, mask và giới hạn. Ảnh khác nhau chưa xác nhận chuyển động.</li><li><strong>Ghi nhận.</strong> Nhận xét WISE gắn với vùng và phiên bản phân tích. Ghi chú IRSA xuất cùng đúng cặp ảnh trong JSON.</li></ol><p>Zoom không tạo thêm độ phân giải. Vòng đánh dấu và ellipse là kết quả xử lý; sai số chưa hiệu chuẩn.</p><button class="primary-button" id="guide-start">Trở lại so ảnh</button></div></div></dialog>
+<footer class="workflow-footer legacy-surface"><span>NoSleepClub · NASA Space Apps 2026</span><span data-copy="team">Dự án độc lập</span></footer>
+<dialog id="guided-activity" aria-labelledby="guided-title">
+  <div class="dialog-heading"><h2 id="guided-title" tabindex="-1" data-copy="guidedOpen">Thử so ảnh có hướng dẫn</h2><button type="button" id="guided-close" data-label="close">×</button></div>
+  <p id="guided-status" role="status"></p>
+  <button class="public-action subtle" id="guided-retry" type="button" data-copy="guidedRetry" hidden>Thử tải lại</button>
+  <div id="guided-body" hidden>
+    <p id="guided-context"></p>
+    <div class="guided-panes" id="guided-panes"></div>
+    <section id="guided-tour" aria-labelledby="guided-tour-title" hidden>
+      <div aria-live="polite" aria-atomic="true">
+        <span id="guided-tour-step"></span>
+        <h3 id="guided-tour-title"></h3>
+        <p id="guided-tour-copy"></p>
+      </div>
+      <div class="guided-actions"><button class="public-action subtle" id="guided-tour-prev" type="button"></button><button class="public-action primary" id="guided-tour-next" type="button"></button></div>
+    </section>
+    <p id="guided-limit"></p>
+    <form id="guided-form">
+      <fieldset><legend id="guided-question"></legend><div id="guided-options"></div></fieldset>
+    </form>
+    <button class="text-button" id="guided-tour-replay" type="button" hidden></button>
+    <section id="guided-feedback" tabindex="-1" hidden>
+      <div id="guided-verdict" role="status" aria-live="polite" aria-atomic="true"><h3 id="guided-result"></h3><p id="guided-explanation"></p></div>
+      <button class="public-action subtle" id="guided-try-again" type="button"></button>
+      <label for="guided-note" data-copy="guidedNote">Ghi chú riêng trên thiết bị</label>
+      <textarea id="guided-note" maxlength="2000" rows="3"></textarea>
+      <p id="guided-note-status" role="status"></p>
+      <div class="guided-actions">
+        <button class="public-action subtle" id="guided-save" type="button" data-copy="guidedSave">Lưu ghi chú</button>
+        <button class="public-action subtle" id="guided-export" type="button" data-copy="guidedExport">Xuất JSON</button>
+        <button class="public-action primary" id="guided-next" type="button" data-copy="guidedNext">Thử ca khác</button>
+      </div>
+    </section>
+    <a class="public-back" href="assets/mission/epsilon-sequence/provenance.json" target="_blank" rel="noopener" data-copy="archivedMetadata">Nguồn và thông số JSON ↗</a>
+  </div>
+</dialog>
+<dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-heading"><h2 id="guide-title">Cách xem ảnh</h2><button id="guide-close" aria-label="Đóng hướng dẫn">×</button></div><div class="guide-layout"><figure><img src="assets/guide/timeline.webp" alt="Chuỗi ảnh SPHEREx qua các lần quan sát" width="800" height="450" loading="lazy"><figcaption>Ảnh SPHEREx DR1, dải D6 · NASA/IPAC IRSA</figcaption></figure><div><ol><li><strong>Chọn dữ liệu.</strong> Dùng bộ mẫu WISE 0855 hoặc tìm ảnh IRSA theo tọa độ.</li><li><strong>Xem ảnh theo thời gian.</strong> Mở Chuỗi thời gian; ứng dụng tải lần lượt các ảnh cùng dải quan sát. Dùng A/B nếu muốn chọn hai ảnh riêng để so sánh.</li></ol><p>Mỗi ô là một pixel dữ liệu SPHEREx. Phóng to không thêm chi tiết; ảnh khác nhau chưa đủ để kết luận có thiên thể chuyển động.</p><button class="primary-button" id="guide-start">Trở lại xem ảnh</button></div></div></dialog>
 <dialog id="evidence-dialog" aria-labelledby="evidence-title"><div class="dialog-heading"><h2 id="evidence-title">Dữ liệu và giới hạn của bản demo</h2><button id="evidence-close" aria-label="Đóng bảng bằng chứng">×</button></div><p>Cutout thật từ SPHEREx QR2. Highlight hiện được tạo bằng xử lý ảnh cổ điển, chưa dùng vision model đã huấn luyện.</p><div id="evidence-content"></div><a id="download-fits" class="primary-button" href="#" download>Tải FITS đã căn chỉnh</a><h3>Tài liệu gốc</h3><ul><li><a href="https://caltech-ipac.github.io/irsa-tutorials/spherex-cutouts/" target="_blank" rel="noopener noreferrer">IRSA: cutout và spectral WCS</a></li><li><a href="https://caltech-ipac.github.io/irsa-tutorials/spherex-psf/" target="_blank" rel="noopener noreferrer">IRSA: PSF theo vị trí và phiên bản dữ liệu</a></li><li><a href="https://arxiv.org/pdf/1404.6501" target="_blank" rel="noopener noreferrer">Luhman 2014: astrometry và proper motion WISE 0855</a></li></ul></dialog>
 </body></html>

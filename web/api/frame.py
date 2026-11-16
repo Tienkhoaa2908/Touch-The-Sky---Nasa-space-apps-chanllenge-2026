@@ -21,17 +21,20 @@ from astropy.wcs import WCS
 from PIL import Image
 
 try:
-    from api._access_control import AccessDenied, guard
+    from api._access_control import AccessDenied, guard, identity
+    from api._response_cache import ResponseCache, cache_key
+    from api._spherex_products import HOST, PATH, image_identity
     from api._telemetry import emit_request, request_logger
     from api._upstream_diagnostics import describe as describe_upstream, emit as emit_upstream
 except ModuleNotFoundError as exc:
-    if exc.name not in ('api', 'api._access_control', 'api._telemetry', 'api._upstream_diagnostics'):
+    if exc.name not in ('api', 'api._access_control', 'api._response_cache', 'api._spherex_products', 'api._telemetry', 'api._upstream_diagnostics'):
         raise
-    from web.api._access_control import AccessDenied, guard
+    from web.api._access_control import AccessDenied, guard, identity
+    from web.api._response_cache import ResponseCache, cache_key
+    from web.api._spherex_products import HOST, PATH, image_identity
     from web.api._telemetry import emit_request, request_logger
     from web.api._upstream_diagnostics import describe as describe_upstream, emit as emit_upstream
 
-HOST = 'irsa.ipac.caltech.edu'
 SCALE_ARCSEC = 6.15
 MAX_BYTES = 12_000_000
 SOCKET_TIMEOUT = 20
@@ -41,14 +44,15 @@ FULLSAMPLE = 1 << 12
 FRAME_CONTRACT = '1.1'
 MASK_POLICY = 'source-only-allowlist-v2'
 logger = request_logger('frame_api')
-PATH = re.compile(r'^/ibe/data/spherex/(?P<release>dr1|qr[23])/level2/(?P<period>\d{4}W\d{2}_[0-9][A-Z])/(?P<version>l2b-v\d+-\d{4}-\d{3})/(?P<detector>[1-6])/level2_(?P=period)_(?P<exposure>\d{4}_[0-9])D(?P=detector)_spx_(?P=version)\.fits$')
+response_cache = ResponseCache(ttl=300)
 
 
 class FrameError(Exception):
-    def __init__(self, code, status=502, upstream_http_status=None, diagnostic=None):
+    def __init__(self, code, status=502, upstream_http_status=None, diagnostic=None, retry_after=None):
         self.code, self.status = code, status
         self.upstream_http_status = upstream_http_status
         self.diagnostic = diagnostic
+        self.retry_after = retry_after
         super().__init__(code)
 
 
@@ -61,12 +65,8 @@ def parse_params(query):
         raise ValueError('invalid_parameters')
     p = {k: v[0] for k, v in pairs.items()}
     url = p.get('url', '')
-    try:
-        parsed = urlsplit(url)
-    except ValueError:
-        raise ValueError('invalid_url')
-    match = PATH.fullmatch(parsed.path)
-    if parsed.scheme != 'https' or parsed.netloc != HOST or not match or parsed.query or parsed.fragment:
+    match = image_identity(url)
+    if not match:
         raise ValueError('invalid_url')
     def num(key, default=None):
         if key not in p:
@@ -81,7 +81,7 @@ def parse_params(query):
             raise ValueError('invalid_number')
         return x
     ra, dec, fov = num('ra'), num('dec'), num('fov_deg', 0.05)
-    if not (0 <= ra < 360 and -90 <= dec <= 90 and 0 < fov <= 0.12):
+    if not (0 <= ra < 360 and -90 <= dec <= 90 and 0 < fov <= 0.40):
         raise ValueError('out_of_range')
     zodi = p.get('zodi', 'raw')
     if zodi not in ('raw', 'subtract'):
@@ -94,7 +94,7 @@ def parse_params(query):
     n = max(3, math.ceil(fov * 3600 / SCALE_ARCSEC))
     if n % 2 == 0:
         n += 1
-    if n > 192:
+    if n > 256:
         raise ValueError('out_of_range')
     return {'url': url, 'ra': ra, 'dec': dec, 'fov_deg': fov, 'size_px': n, 'zodi': zodi,
             'low': low, 'high': high, 'release': match['release'], 'detector': int(match['detector']),
@@ -154,13 +154,53 @@ def fetch(url):
         raise FrameError('upstream_timeout', 504, diagnostic=describe_upstream(exc, stage))
     except HTTPError as exc:
         upstream_status = exc.code
+        raw_retry_after = exc.headers.get('Retry-After') if exc.headers else None
+        retry_after = (raw_retry_after.strip() if isinstance(raw_retry_after, str)
+                       and re.fullmatch(r'[0-9]{1,3}', raw_retry_after.strip())
+                       and 0 < int(raw_retry_after.strip()) <= 120 else None)
         diagnostic = describe_upstream(exc, stage)
         exc.close()
-        raise FrameError('upstream_http_error', upstream_http_status=upstream_status, diagnostic=diagnostic) from None
+        raise FrameError('upstream_http_error', upstream_http_status=upstream_status,
+                         diagnostic=diagnostic, retry_after=retry_after) from None
     except URLError as exc:
         raise FrameError('upstream_timeout', 504, diagnostic=describe_upstream(exc, stage)) if isinstance(exc.reason, (TimeoutError, socket.timeout)) else FrameError('upstream_unavailable', diagnostic=describe_upstream(exc, stage))
     except (OSError, HTTPException) as exc:
         raise FrameError('upstream_unavailable', diagnostic=describe_upstream(exc, stage))
+
+
+def validate_flag_layout(header, release):
+    qr2 = {'MP_SOURCE': [21], 'MP_FULLSAMPLE': [12]}
+    current = {'MSKN0021': ['SOURCE'], 'MSKM0021': [SOURCE],
+               'MSKN0012': ['FULLSAMPLE'], 'MSKM0012': [FULLSAMPLE]}
+    values = {key: [card.value for card in header.cards if card.keyword == key]
+              for key in qr2.keys() | current.keys()}
+    legacy_values = {key: values[key] for key in qr2}
+    current_values = {key: values[key] for key in current}
+    if release == 'qr2':
+        valid = legacy_values == qr2 and (not any(current_values.values()) or current_values == current)
+    else:
+        valid = current_values == current and (not any(legacy_values.values()) or legacy_values == qr2)
+    if not valid:
+        raise FrameError('invalid_flag_layout')
+
+
+def center_spectral_display(header, hdus, x, y):
+    """Return visualization-only wavelength and bandwidth from alternate W WCS."""
+    if ('WCS-WAVE' not in hdus or header.get('WCSAXESW') != 2
+            or any(header.get(f'CTYPE{axis}W') != 'WAVE-TAB' for axis in (1, 2))
+            or any(header.get(f'CUNIT{axis}W') != 'um' for axis in (1, 2))):
+        return None
+    # Feed just the alternate WCS cards. Celestial SIP is used separately to
+    # locate the query center on the detector and must not be applied twice.
+    wave_header = fits.Header(card for card in header.cards if card.keyword.endswith('W'))
+    try:
+        wave = WCS(wave_header, fobj=hdus, key='W')
+        wavelength, bandwidth = (float(value) for value in wave.pixel_to_world_values(x, y))
+    except (TypeError, ValueError, KeyError, IndexError, RuntimeError):
+        return None
+    if math.isfinite(wavelength) and math.isfinite(bandwidth) and 0 < bandwidth < wavelength:
+        return wavelength, bandwidth
+    return None
 
 
 def render(content, p):
@@ -169,14 +209,7 @@ def render(content, p):
     try:
         with fits.open(BytesIO(content), memmap=False, lazy_load_hdus=True) as hdus:
             image_hdu, flags_hdu = hdus['IMAGE'], hdus['FLAGS']
-            layout = {key: [card.value for card in flags_hdu.header.cards if card.keyword == key]
-                      for key in ('MP_SOURCE', 'MP_FULLSAMPLE')}
-            expected_layout = {'MP_SOURCE': [21], 'MP_FULLSAMPLE': [12]}
-            # QR2 carries explicit mask-plane cards. DR1 and QR3 use the same
-            # published bit assignments but their FLAGS cutouts omit these
-            # redundant cards, so accept a fully absent layout only there.
-            if layout != expected_layout and (p['release'] == 'qr2' or any(layout.values())):
-                raise FrameError('invalid_flag_layout')
+            validate_flag_layout(flags_hdu.header, p['release'])
             image = np.asarray(image_hdu.data, dtype=float)
             flags = np.asarray(flags_hdu.data)
             if image.ndim != 2 or image.shape != flags.shape or max(image.shape) > 512 or not np.issubdtype(flags.dtype, np.integer):
@@ -219,6 +252,11 @@ def render(content, p):
             bad = (flags[iy, ix].astype(np.int64) & ~SOURCE) != 0
             available = inside & np.isfinite(sampled)
             valid = available & ~bad
+            center = n // 2
+            center_pixel_status = ('valid' if valid[center, center] else
+                                   'masked' if available[center, center] and bad[center, center] else 'missing')
+            spectrum = (center_spectral_display(hdr, hdus, nx[center, center], ny[center, center])
+                        if valid[center, center] else None)
             low, high = p['low'], p['high']
             mode = 'fixed' if low is not None else 'percentile_1_99'
             if low is None:
@@ -237,6 +275,9 @@ def render(content, p):
             output = BytesIO()
             Image.fromarray(pixels).save(output, format='PNG')
             return output.getvalue(), {'low': low, 'high': high, 'mode': mode, 'mjd': mjd,
+                                       'time_system': 'UTC' if hdr.get('TIMESYS') == 'UTC' else None,
+                                       'center_spectrum': spectrum,
+                                       'center_pixel_status': center_pixel_status,
                                        'valid_pixels': int(valid.sum()), 'masked_pixels': int((available & bad).sum()),
                                        'missing_pixels': int((~available).sum()), 'fov_deg': n * SCALE_ARCSEC / 3600}
     except FrameError:
@@ -245,11 +286,41 @@ def render(content, p):
         raise FrameError('invalid_fits')
 
 
+def produce_frame(p):
+    """Fetch, validate and render one public IRSA cutout."""
+    url = cutout_url(p)
+    content = fetch(url)
+    retrieved = datetime.now(timezone.utc).isoformat()
+    png, meta = render(content, p)
+    headers = {'X-Frame-Contract': FRAME_CONTRACT, 'X-Frame-Source-URL': p['url'], 'X-Frame-Cutout-URL': url,
+               'X-Frame-Cutout-SHA256': sha256(content).hexdigest(), 'X-Frame-Retrieved-At': retrieved,
+               'X-Frame-Release': p['release'], 'X-Frame-Obs-ID': p['obs_id'], 'X-Frame-Detector': p['detector'],
+               'X-Frame-Grid-RA-Deg': p['ra'], 'X-Frame-Grid-Dec-Deg': p['dec'],
+               'X-Frame-Grid-Scale-Arcsec': SCALE_ARCSEC, 'X-Frame-Grid-Size-Px': p['size_px'],
+               'X-Frame-Grid-FOV-Deg': meta['fov_deg'], 'X-Frame-Unit': 'MJy/sr', 'X-Frame-Zodi': p['zodi'],
+               'X-Frame-Contrast-Mode': meta['mode'], 'X-Frame-Contrast-Low': meta['low'],
+               'X-Frame-Contrast-High': meta['high'], 'X-Frame-Valid-Pixels': meta['valid_pixels'],
+               'X-Frame-Mask-Policy': MASK_POLICY, 'X-Frame-Masked-Pixels': meta['masked_pixels'],
+               'X-Frame-Missing-Pixels': meta['missing_pixels'],
+               'X-Frame-Center-Pixel-Status': meta['center_pixel_status']}
+    if meta['mjd'] is not None:
+        headers['X-Frame-MJD-Obs'] = meta['mjd']
+    if meta['mjd'] is not None and meta['time_system']:
+        headers['X-Frame-Time-System'] = meta['time_system']
+    if meta['center_spectrum']:
+        wavelength, bandwidth = meta['center_spectrum']
+        headers.update({'X-Frame-Center-Wavelength-Um': wavelength,
+                        'X-Frame-Center-Bandwidth-Um': bandwidth,
+                        'X-Frame-Center-Spectral-Source': 'WCS-WAVE'})
+    return png, headers
+
+
 class handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def respond(self, status, content, content_type, category, headers=None, error_code=None, upstream_http_status=None):
+    def respond(self, status, content, content_type, category, headers=None, error_code=None,
+                upstream_http_status=None, retry_after=None):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(content)))
@@ -260,8 +331,10 @@ class handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'public, max-age=300, s-maxage=300' if status == 200 else 'no-store')
         if status == 405:
             self.send_header('Allow', 'GET')
-        if status == 429:
+        if status in (429, 503) and getattr(self, 'retry_after', None):
             self.send_header('Retry-After', str(self.retry_after))
+        elif retry_after is not None:
+            self.send_header('Retry-After', str(retry_after))
         for k, v in (headers or {}).items():
             self.send_header(k, str(v))
         self.end_headers()
@@ -278,35 +351,25 @@ class handler(BaseHTTPRequestHandler):
         stage = 'open'
         try:
             p = parse_params(urlsplit(self.path).query)
-            guard('frame', self.headers, self.client_address)
-            url = cutout_url(p)
-            content = fetch(url)
-            retrieved = datetime.now(timezone.utc).isoformat()
-            stage = 'parse'
-            png, meta = render(content, p)
-            h = {'X-Frame-Contract': FRAME_CONTRACT, 'X-Frame-Source-URL': p['url'], 'X-Frame-Cutout-URL': url,
-                 'X-Frame-Cutout-SHA256': sha256(content).hexdigest(), 'X-Frame-Retrieved-At': retrieved,
-                 'X-Frame-Release': p['release'], 'X-Frame-Obs-ID': p['obs_id'], 'X-Frame-Detector': p['detector'],
-                 'X-Frame-Grid-RA-Deg': p['ra'], 'X-Frame-Grid-Dec-Deg': p['dec'],
-                 'X-Frame-Grid-Scale-Arcsec': SCALE_ARCSEC, 'X-Frame-Grid-Size-Px': p['size_px'],
-                 'X-Frame-Grid-FOV-Deg': meta['fov_deg'], 'X-Frame-Unit': 'MJy/sr', 'X-Frame-Zodi': p['zodi'],
-                 'X-Frame-Contrast-Mode': meta['mode'], 'X-Frame-Contrast-Low': meta['low'],
-                 'X-Frame-Contrast-High': meta['high'], 'X-Frame-Valid-Pixels': meta['valid_pixels'],
-                 'X-Frame-Mask-Policy': MASK_POLICY, 'X-Frame-Masked-Pixels': meta['masked_pixels'],
-                 'X-Frame-Missing-Pixels': meta['missing_pixels']}
-            if meta['mjd'] is not None:
-                h['X-Frame-MJD-Obs'] = meta['mjd']
-            return self.respond(200, png, 'image/png', 'ok', h)
+            namespace, _ = identity(self.headers, self.client_address)
+            key = cache_key(namespace, FRAME_CONTRACT + '/' + MASK_POLICY, p)
+            def produce():
+                nonlocal stage
+                guard('frame', self.headers, self.client_address)
+                stage = 'parse'
+                return produce_frame(p)
+            (png, headers), cached = response_cache.run(key, produce)
+            return self.respond(200, png, 'image/png', 'ok', {**headers, 'X-Response-Cache': cached})
         except AccessDenied as exc:
             self.retry_after = exc.retry_after
-            return self.respond(exc.status, json.dumps({'error': exc.code}).encode(), 'application/json',
-                                'rate_limit' if exc.status == 429 else 'rate_unavailable', error_code=exc.diagnostic)
+            return self.respond(exc.status, json.dumps({'error': exc.code}).encode(), 'application/json', 'rate_limit' if exc.status == 429 else 'rate_unavailable')
         except ValueError:
             return self.respond(400, b'{"error":"invalid_parameters"}', 'application/json', 'validation')
         except FrameError as exc:
             emit_upstream(logger, 'frame', self.request_id, exc.diagnostic or describe_upstream(None, stage))
             return self.respond(exc.status, json.dumps({'error': exc.code}).encode(), 'application/json', 'upstream_or_fits',
-                                error_code=exc.code, upstream_http_status=exc.upstream_http_status)
+                                error_code=exc.code, upstream_http_status=exc.upstream_http_status,
+                                retry_after=exc.retry_after)
         except Exception:
             return self.respond(500, b'{"error":"internal_error"}', 'application/json', 'internal')
 

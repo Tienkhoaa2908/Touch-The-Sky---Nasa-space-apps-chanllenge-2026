@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14287b">
+  <meta name="description" content="Phi thuyền 3D thử nghiệm của sphere x learn.">
+  <title>Spaceship · Touch The Sky</title>
+  <link rel="icon" href="assets/mission/spherex-white.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts/be-vietnam-pro.css">
+  <link rel="stylesheet" href="control-room.css?v=5">
+  <script src="control-room.js?v=5" type="module"></script>
+</head>
+<body data-game-state="room" data-scene-state="loading">
+  <main id="room-shell">
+    <section id="room-screen" aria-label="Phi thuyền 3D">
+      <canvas id="room-canvas" aria-label="Gagoo khám phá phi thuyền, cùng tablet và Alien X"></canvas>
+      <header class="room-topbar">
+        <a class="room-home" href="./#orbit" aria-label="Về trang chủ"><img src="assets/mission/spherex-white.svg" alt="" width="34" height="34"></a>
+        <div class="room-brand"><span>Touch The Sky</span><strong id="room-current-name">Phòng sinh hoạt</strong></div>
+        <button id="room-view-side" type="button" hidden>Đổi bên</button>
+        <button id="room-view" type="button" aria-pressed="false">Xem ngoài</button>
+        <button id="room-language" type="button" aria-label="Switch to English">EN</button>
+      </header>
+      <nav class="room-route" aria-label="Ship stations">
+        <span id="room-fuel-stock" role="status"></span>
+        <button id="room-engine-shortcut" type="button" data-text="engineRoute">Động cơ ↗</button>
+        <button id="room-bridge-shortcut" type="button" data-text="bridgeRoute">Buồng lái ↗</button>
+        <button id="room-launch" type="button" data-text="launch" hidden>Phóng tàu ↗</button>
+      </nav>
+      <div class="room-load" id="room-loading" role="status"><span class="room-orbit-dot" aria-hidden="true"></span><span data-text="loading">Đang mở khoang tàu…</span></div>
+      <div id="room-error" class="room-error" hidden><strong data-text="fallbackTitle">Chưa mở được phòng 3D</strong><p data-text="fallbackBody">Bạn vẫn có thể dùng hai lối tắt bên dưới để thử tablet và hội thoại.</p><button type="button" id="room-reload" data-text="reload">Tải lại</button></div>
+      <div id="room-transition" class="room-transition" role="status" aria-live="polite" hidden><span id="room-transition-text"></span><button id="room-transition-retry" type="button" hidden>Thử lại</button></div>
+      <button type="button" class="room-prompt" id="room-prompt" hidden><span class="room-keycap" aria-hidden="true">E</span><span id="room-prompt-text"></span></button>
+      <div id="room-greeting" class="room-greeting" role="status" hidden><strong>ALIEN X</strong><p id="room-greeting-text"></p></div>
+      <div id="room-tablet-hint" class="room-tablet-hint" hidden><span id="room-tablet-hint-label"></span><svg viewBox="0 0 40 54" aria-hidden="true"><path d="M14 3h12v28h10L20 50 4 31h10Z"/></svg></div>
+      <div id="room-loot-message" class="room-loot-message" role="status" hidden></div>
+      <div id="room-overlay" class="room-overlay" role="dialog" aria-modal="true" aria-labelledby="room-overlay-title" hidden>
+        <h2 id="room-overlay-title" class="room-sr"></h2>
+        <button type="button" id="room-close" class="room-close" aria-label="Đóng">×</button>
+        <section id="room-engine-panel" class="room-hardware-panel" hidden>
+          <span class="room-eyebrow">TTS / PROPULSION SYSTEMS</span>
+          <h3 data-text="engineTitle">Một chút năng lượng, một chuyến đi xa.</h3>
+          <div id="room-fuel-gauge" class="room-fuel-gauge" data-fuel="none">
+            <span class="room-gauge-shards" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <div class="room-gauge-dial" aria-hidden="true"><span class="room-gauge-needle"></span><span class="room-gauge-hub"></span><span class="room-gauge-crack"></span></div>
+            <meter id="room-fuel-meter" min="0" max="100" value="0" aria-label="Fuel"></meter>
+            <strong id="room-engine-status" role="status"></strong>
+          </div>
+          <p id="room-engine-description"></p>
+          <div class="room-result-actions"><button id="room-load-normal" type="button" data-text="loadNormal">Nạp nhiên liệu thường</button><button id="room-load-super" type="button" data-text="loadSuper">Nạp nhiên liệu cầu vồng</button><button id="room-engine-bridge" type="button" class="room-primary" data-text="bridgeRoute">Buồng lái ↗</button></div>
+        </section>
+        <section id="room-bridge-panel" class="room-hardware-panel" hidden>
+          <span class="room-eyebrow">TTS / FLIGHT DECK</span><h3 data-text="bridgeTitle">Sẵn sàng chạm tới bầu trời?</h3>
+          <p id="room-bridge-status"></p><button id="room-bridge-launch" class="room-primary" type="button" data-text="launch">Phóng tàu ↗</button>
+          <button id="room-bridge-engine" type="button" data-text="engineRoute">Động cơ ↗</button>
+        </section>
+        <section id="room-report-panel" class="room-hardware-panel room-flight-tablet" hidden>
+          <span class="room-eyebrow" data-text="flightLog">NHẬT KÝ CHUYẾN BAY</span><h3 id="room-flight-title" tabindex="-1"></h3>
+          <p id="room-flight-description"></p>
+          <div id="room-flight-progress" class="room-flight-progress" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-label="Journey">
+            <span class="room-flight-track"><i id="room-flight-fill"><svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#f3efe1" stroke="#101727" stroke-width="2" d="M5 12h27L45 5l14 15-14 15-13-7H5l6-8Z"/><path fill="#81edff" d="m43 12 9 8-9 8-5-8Z"/><path stroke="#ffb64c" stroke-width="4" d="M2 15h10M0 25h12"/></svg></i></span>
+          </div><div class="room-flight-milestones"><span>0</span><span>1/3</span><span>2/3</span><span>3/3</span></div>
+          <p class="room-fiction-note" data-text="fiction">Chuyến bay trong câu chuyện · Không phải mô phỏng chuyến bay thật của SPHEREx.</p>
+          <button id="room-report-close" class="room-primary" type="button" data-text="continueExplore">Tiếp tục khám phá</button>
+        </section>
+        <section id="room-cinema-panel" class="room-cinema-panel" hidden>
+          <span id="room-cinema-chapter" class="room-cinema-chapter"></span>
+          <p id="room-cinema-caption" role="status" tabindex="-1"></p>
+          <button id="room-cinema-skip" type="button" data-text="skipScene">Bỏ qua cảnh này</button>
+        </section>
+        <section id="room-tablet-panel" class="room-tablet-panel" hidden>
+          <div class="room-tablet-camera" aria-hidden="true"></div>
+          <div id="room-lesson-scroll" class="room-tablet-display">
+            <span id="room-lesson-count" class="room-eyebrow"></span>
+            <h3 id="room-lesson-title" tabindex="-1"></h3><p id="room-lesson-lead"></p>
+            <h4 id="room-lesson-step-title" tabindex="-1"></h4><p id="room-lesson-text"></p>
+            <div id="room-lesson-filter" class="room-lesson-filter">
+              <div id="room-filter-preview" data-band="0" aria-hidden="true"><i class="room-filter-dust"></i><i class="room-filter-star"></i><i class="room-filter-orbit"></i></div>
+              <div class="room-filter-tabs"><button type="button" data-band="0" aria-pressed="true">A</button><button type="button" data-band="1" aria-pressed="false">B</button><button type="button" data-band="2" aria-pressed="false">C</button></div>
+              <p id="room-filter-description" role="status"></p><small data-text="filter">Mô hình minh họa · Không phải dữ liệu quan sát</small>
+            </div>
+            <div class="room-sources"><strong data-text="source">Nguồn NASA</strong><div id="room-lesson-sources"></div></div>
+          </div>
+          <div class="room-lesson-actions"><button id="room-lesson-prev" type="button" data-text="previous">Trước</button><button id="room-lesson-next" type="button" class="room-primary" data-text="next">Tiếp theo</button></div>
+          <span class="room-tablet-home" aria-hidden="true"></span>
+        </section>
+        <section id="room-dialogue-panel" class="room-dialogue-panel" hidden>
+          <div class="room-speaker" aria-hidden="true"><svg viewBox="0 0 180 180"><path fill="#9bdd53" stroke="#101727" stroke-width="7" d="M47 53 34 30 42 16 60 18 65 35 61 49M124 48 124 24 137 10 153 16 156 33 141 44M39 54 75 38 128 45 151 75 145 128 116 149 64 148 34 122 26 83Z"/><path fill="#101727" d="M43 75Q70 69 79 117Q43 117 43 75M134 65Q101 63 91 115Q135 114 134 65"/><circle cx="56" cy="86" r="8" fill="#fff"/><circle cx="119" cy="79" r="9" fill="#fff"/><path stroke="#101727" stroke-width="4" stroke-linecap="round" d="m81 131 10 1"/><circle cx="48" cy="27" r="5" fill="#ff9bc6"/><circle cx="140" cy="26" r="5" fill="#4856c9"/></svg></div>
+          <div class="room-speech">
+            <span class="room-speaker-name">ALIEN X</span>
+            <p id="room-dialogue-text"></p>
+            <div class="room-speech-actions"><button id="room-dialogue-next" type="button"><span data-text="next">Tiếp theo</span><span aria-hidden="true">↗</span></button><button id="room-test-choice" type="button" hidden>test <span aria-hidden="true">↗</span></button></div>
+          </div>
+        </section>
+        <section id="room-study-panel" class="room-study-panel" hidden>
+          <div class="room-study-top"><span data-text="quizLabel">BÀI 1 · THỬ THÁCH NHIÊN LIỆU</span><span id="room-quiz-count">1 / 6</span></div>
+          <div id="room-quiz-conversation">
+            <div class="room-chat room-alien-chat"><span class="room-speaker-name">ALIEN X</span><h3 id="room-quiz-title"></h3></div>
+            <div id="room-quiz-choices" class="room-chat room-gagoo-chat"><span class="room-speaker-name" data-text="choose">GAGOO · CHỌN CÂU TRẢ LỜI</span><div id="room-quiz-options"></div></div>
+            <div id="room-gagoo-answer" class="room-chat room-gagoo-chat" hidden><span class="room-speaker-name" data-text="answerLabel">GAGOO · CÂU TRẢ LỜI CỦA BẠN</span><p id="room-gagoo-answer-text"></p></div>
+            <div id="room-quiz-feedback" class="room-chat room-alien-chat" role="status" aria-live="polite" hidden><span class="room-speaker-name">ALIEN X</span><strong id="room-quiz-result"></strong><p id="room-correct-answer"></p><p id="room-quiz-explanation"></p><a id="room-quiz-source" target="_blank" rel="noopener noreferrer">NASA / JPL ↗</a></div>
+            <div class="room-quiz-actions"><button id="room-quiz-next" type="button" class="room-primary" hidden data-text="next">Tiếp theo</button></div>
+          </div>
+          <div id="room-mission-result" hidden>
+            <div class="room-chat room-alien-chat"><span class="room-speaker-name">ALIEN X</span><h3 id="room-result-title" tabindex="-1"></h3><p id="room-result-text"></p></div>
+            <p id="room-result-best"></p><details class="room-review"><summary data-text="review">Xem lại 6 câu và giải thích</summary><ol id="room-result-review"></ol></details>
+            <div class="room-result-actions"><button id="room-claim-fuel" type="button" class="room-primary" data-text="claim">Nhận nhiên liệu</button><button id="room-quiz-retry" type="button" data-text="tryAgain">Làm lại cả lượt</button><button id="room-result-close" type="button" data-text="done">Trở lại phòng</button></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="room-controls" aria-label="Điều khiển trò chơi">
+      <div class="room-controls-top"><p id="room-status" role="status" aria-live="polite">Học trên tablet, rồi gặp Alien X để nhận thử thách.</p><button id="room-motion" type="button" aria-pressed="false" aria-label="Dừng chuyển động trang trí">Ⅱ</button></div>
+      <div class="room-mobile-pad">
+        <div id="room-joystick" class="room-joystick" role="group" aria-label="Cần điều khiển di chuyển" data-x="0" data-y="0"><span class="room-joystick-rim" aria-hidden="true"></span><span id="room-joystick-knob" aria-hidden="true">✦</span></div>
+        <div class="room-dpad" role="group" aria-label="Di chuyển">
+          <button type="button" data-direction="up" class="room-dpad-up" aria-label="Đi lên">▲</button>
+          <button type="button" data-direction="left" class="room-dpad-left" aria-label="Đi trái">◀</button>
+          <span class="room-dpad-center" aria-hidden="true">✦</span>
+          <button type="button" data-direction="right" class="room-dpad-right" aria-label="Đi phải">▶</button>
+          <button type="button" data-direction="down" class="room-dpad-down" aria-label="Đi xuống">▼</button>
+        </div>
+        <div class="room-action-pad"><div><button id="room-back" class="room-game-button secondary" type="button" aria-label="Quay lại">B</button><span data-text="back">Quay lại</span></div><div><button id="room-interact" class="room-game-button primary" type="button" aria-label="Tương tác">A</button><span id="room-action-label">Tương tác</span></div></div>
+      </div>
+      <div class="room-stations" role="group" aria-label="Đi tới điểm tương tác"><button id="room-tablet-shortcut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 18h4"/></svg><span>Tablet</span><span aria-hidden="true">↗</span></button><button id="room-alien-shortcut" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6-2-4m14 4 2-4M12 4C0 4 3 19 12 22 21 19 24 4 12 4Z"/><path d="m7 10 2 4m8-4-2 4"/></svg><span>Alien X</span><span aria-hidden="true">↗</span></button></div>
+      <p class="room-keyboard-hint"><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> <span data-text="move">Di chuyển</span><span id="room-context-key" hidden><i></i><kbd>E</kbd> <span data-text="interact">Tương tác</span></span><i></i><kbd>Esc</kbd> <span data-text="back">Quay lại</span></p>
+    </section>
+    <button id="room-book" type="button" class="room-book" aria-label="Mở thư viện học tập" title="Mở thư viện học tập"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7C12 4 7 4 3 6v20c4-2 9-2 13 1 4-3 9-3 13-1V6c-4-2-9-2-13 1Zm0 0v20M7 10l5 1M7 15l5 1M20 11l5-1M20 16l5-1"/></svg></button>
+  </main>
+  <noscript><p class="room-noscript">Bật JavaScript để chơi thử. Enable JavaScript to try this prototype. <a href="./#orbit">Trang chủ / Home</a></p></noscript>
+</body>
+</html>

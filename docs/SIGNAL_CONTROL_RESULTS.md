@@ -6,9 +6,11 @@ committed and pushed at **`9894074fdacbba908b8816d3dbcac1df901731f1` before gene
 its scenes, noise or fits**. The old ePSF coefficients and failed calibration gate
 remain unchanged.
 
-[Open the demo](https://nosleepclub-nasa-spherex-sandbox.vercel.app/#signal-controls) ·
-[Frozen protocol](SIGNAL_CONTROL_PROTOCOL.md) ·
-[Independent audit](SIGNAL_CONTROL_AUDIT.md) ·
+[Open the demo](https://nosleepclub-nasa-spherex.vercel.app/#signal-controls) ·
+[English protocol](SIGNAL_CONTROL_PROTOCOL.en.md) ·
+[Original hash-locked protocol](SIGNAL_CONTROL_PROTOCOL.md) ·
+[English audit](SIGNAL_CONTROL_AUDIT.en.md) ·
+[Original hash-locked audit](SIGNAL_CONTROL_AUDIT.md) ·
 [Overview](../web/data/signal-controls/overview.json) ·
 [All records and audit checkpoints](../web/data/signal-controls/records.json.gz).
 

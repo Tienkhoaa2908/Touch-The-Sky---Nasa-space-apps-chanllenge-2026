@@ -21,12 +21,10 @@ URL = 'https://irsa.ipac.caltech.edu/ibe/data/spherex/qr2/level2/2025W51_1A/l2b-
 
 
 def parameters(**extra):
-    release = extra.pop('release', 'qr2')
-    url = URL.replace('/qr2/level2/', f'/{release}/level2/')
-    return api.parse_params(urlencode({'url': url, 'ra': 350, 'dec': 35, 'fov_deg': .005, **extra}))
+    return api.parse_params(urlencode({'url': URL, 'ra': 350, 'dec': 35, 'fov_deg': .005, **extra}))
 
 
-def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False, zodi=1, flag_header=True):
+def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False, zodi=1, current_flags=False):
     w = WCS(naxis=2)
     w.wcs.crpix = [3, 3]
     w.wcs.crval = [350, 35]
@@ -52,7 +50,10 @@ def synthetic(rotation=0, sip=False, center_flag=0, top_flag=0, bottom_nan=False
     zh.header['BUNIT'] = 'MJy / sr'
     output = BytesIO()
     flag_hdu = fits.ImageHDU(flags, name='FLAGS')
-    if flag_header:
+    if current_flags:
+        flag_hdu.header['MSKN0021'], flag_hdu.header['MSKM0021'] = 'SOURCE', 1 << 21
+        flag_hdu.header['MSKN0012'], flag_hdu.header['MSKM0012'] = 'FULLSAMPLE', 1 << 12
+    else:
         flag_hdu.header['HIERARCH MP_SOURCE'], flag_hdu.header['HIERARCH MP_FULLSAMPLE'] = 21, 12
     fits.HDUList([fits.PrimaryHDU(), fits.ImageHDU(data, header=hdr, name='IMAGE'), flag_hdu, zh]).writeto(output)
     return output.getvalue()
@@ -77,16 +78,20 @@ def request(path, method='GET'):
 
 
 class FrameTest(unittest.TestCase):
+    def setUp(self):
+        api.response_cache.clear()
+
     def test_upstream_http_failure_logs_only_code_and_status(self):
         with patch.object(api, 'build_opener') as opener:
-            opener.return_value.open.side_effect = HTTPError(URL, 503, 'private upstream body', {}, BytesIO())
+            opener.return_value.open.side_effect = HTTPError(URL, 503, 'private upstream body', {'Retry-After': '5'}, BytesIO())
             with self.assertRaises(api.FrameError) as caught:
                 api.fetch(URL)
         self.assertEqual(caught.exception.upstream_http_status, 503)
         path = '/api/frame?' + urlencode({'url': URL, 'ra': 350, 'dec': 35, 'fov_deg': .005})
         with patch.object(api, 'fetch', side_effect=caught.exception), self.assertLogs(api.logger, level='INFO') as logs:
-            status, _, body = request(path)
+            status, headers, body = request(path)
         self.assertEqual(status, 502)
+        self.assertEqual(headers['Retry-After'], '5')
         self.assertEqual(json.loads(body), {'error': 'upstream_http_error'})
         event = json.loads(logs.records[-1].getMessage())
         self.assertEqual(event['error_code'], 'upstream_http_error')
@@ -97,13 +102,16 @@ class FrameTest(unittest.TestCase):
 
     def test_input_allowlist_and_limits(self):
         self.assertEqual(parameters()['size_px'], 3)
-        self.assertLessEqual(parameters(fov_deg=.12)['size_px'], 192)
-        self.assertEqual(parameters(url=URL.replace('/qr2/', '/dr1/'))['url'], URL.replace('/qr2/', '/dr1/'))
+        retry_url = URL.replace('/qr2/', '/dr1/').replace('l2b-v21', 'l2b_retry-v27')
+        self.assertEqual(parameters(url=retry_url)['release'], 'dr1')
+        with self.assertRaises(ValueError):
+            parameters(url=retry_url.replace('/l2b_retry-v27', '/l2b-v27'))
+        self.assertLessEqual(parameters(fov_deg=.40)['size_px'], 256)
         for extra in ({'url': URL.replace('irsa.ipac.caltech.edu', 'evil.example')},
                       {'url': URL + '?x=1'}, {'url': URL.replace('/qr2/', '/qr1/')},
                       {'url': URL.replace('/4/', '/5/')}, {'url': URL.replace('https:', 'http:')},
                       {'url': URL.replace('/level2/', '/level2/../')}, {'ra': 'nan'}, {'dec': 91},
-                      {'fov_deg': .121}, {'zodi': 'other'}, {'low': 0}, {'low': 1, 'high': 1}):
+                      {'fov_deg': .401}, {'zodi': 'other'}, {'low': 0}, {'low': 1, 'high': 1}):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 parameters(**extra)
         with self.assertRaises(ValueError):
@@ -130,10 +138,12 @@ class FrameTest(unittest.TestCase):
             self.assertEqual(tuple(rgb[1, 1]), (255, 140, 0))
             self.assertEqual(info['valid_pixels'] + info['masked_pixels'] + info['missing_pixels'], 9)
             self.assertEqual(info['masked_pixels'], 1)
+            self.assertEqual(info['center_pixel_status'], 'masked')
         png, info = api.render(synthetic(center_flag=api.SOURCE), p)
         rgb = np.array(Image.open(BytesIO(png)))
         self.assertEqual(rgb[1, 1, 0], rgb[1, 1, 1])
         self.assertEqual(info['masked_pixels'], 0)
+        self.assertEqual(info['center_pixel_status'], 'valid')
         with fits.open(BytesIO(synthetic())) as hdus:
             hdus['FLAGS'].header['MP_SOURCE'] = 20
             invalid = BytesIO(); hdus.writeto(invalid)
@@ -141,16 +151,20 @@ class FrameTest(unittest.TestCase):
             api.render(invalid.getvalue(), p)
         self.assertEqual(error.exception.code, 'invalid_flag_layout')
 
-    def test_dr1_and_qr3_accept_missing_redundant_flag_header_cards(self):
+    def test_current_release_flags_use_named_bit_masks(self):
         for release in ('dr1', 'qr3'):
-            with self.subTest(release=release):
-                png, info = api.render(
-                    synthetic(center_flag=api.FULLSAMPLE, flag_header=False),
-                    parameters(release=release),
-                )
-                rgb = np.array(Image.open(BytesIO(png)))
-                self.assertEqual(tuple(rgb[1, 1]), (255, 140, 0))
-                self.assertEqual(info['masked_pixels'], 1)
+            p = parameters(url=URL.replace('/qr2/', f'/{release}/'))
+            png, meta = api.render(synthetic(center_flag=api.SOURCE, top_flag=api.FULLSAMPLE, current_flags=True), p)
+            self.assertTrue(png.startswith(b'\x89PNG'))
+            self.assertEqual(meta['masked_pixels'], 1)
+            self.assertEqual(meta['valid_pixels'], 8)
+            with fits.open(BytesIO(synthetic(current_flags=True))) as hdus:
+                hdus['FLAGS'].header['MSKM0021'] = 1
+                changed = BytesIO()
+                hdus.writeto(changed)
+            with self.assertRaises(api.FrameError) as error:
+                api.render(changed.getvalue(), p)
+            self.assertEqual(error.exception.code, 'invalid_flag_layout')
 
     def test_wcs_rotation_and_sip_keep_north_up_east_left(self):
         for rotation in (0, 90, 180, 270):
@@ -172,8 +186,10 @@ class FrameTest(unittest.TestCase):
         self.assertEqual(headers['X-Frame-Grid-Scale-Arcsec'], '6.15')
         self.assertEqual(headers['X-Frame-Contract'], '1.1')
         self.assertEqual(headers['X-Frame-Mask-Policy'], 'source-only-allowlist-v2')
+        self.assertEqual(headers['X-Frame-Center-Pixel-Status'], 'valid')
         self.assertIn('max-age=300', headers['Cache-Control'])
         self.assertEqual(Image.open(BytesIO(body)).size, (3, 3))
+        api.response_cache.clear()  # Exercise an uncached upstream failure.
         with patch.object(api, 'fetch', side_effect=api.FrameError('upstream_timeout', 504)):
             status, headers, body = request(path)
         self.assertEqual(status, 504)
