@@ -118,10 +118,13 @@ class ApiLimitTest(unittest.TestCase):
             self.assertLessEqual(len(control._bursts), 3)
 
     def test_ttl_index_is_created(self):
+        expected_database = control.DEFAULT_DATABASE_NAME
+        test_case = self
         class MongoClient:
             def __init__(self, *args, **kwargs):
                 pass
-            def get_default_database(self):
+            def get_default_database(self, default=None):
+                test_case.assertEqual(default, expected_database)
                 return db
         db = types.SimpleNamespace(api_limits=AtomicCollection())
         # Access the undecorated function to avoid affecting its shared client cache.

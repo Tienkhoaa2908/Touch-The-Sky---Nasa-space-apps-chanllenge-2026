@@ -156,13 +156,18 @@ class PublicDataTest(unittest.TestCase):
             for name in ('index.html', 'download.html', 'data-download.js', 'draft-store.js'):
                 self.assertTrue((Path(temp) / name).is_file())
 
-    def test_production_cutover_routes_and_static_output_are_explicit(self):
+    def test_production_uses_direct_static_data_and_keeps_mongo_download_api(self):
         config = json.loads((ROOT / 'web/vercel.json').read_bytes())
-        self.assertEqual(config['buildCommand'], 'python build_public.py')
-        self.assertEqual(config['outputDirectory'], 'public')
+        # Stage 1 serves committed public products as ordinary Vercel static files.
+        # Do not run the MongoDB release gate until the remaining Atlas chunks are imported.
+        self.assertNotIn('buildCommand', config)
+        self.assertNotIn('outputDirectory', config)
         self.assertNotIn('rewrites', config)
-        self.assertEqual(config['redirects'], package.redirects(json.loads(package.MANIFEST.read_bytes())))
+        self.assertNotIn('redirects', config)
+        self.assertIn('api/data.py', config['functions'])
         self.assertIn('name="data-origin" content="mongodb"', (ROOT / 'web/index.html').read_text(encoding='utf-8'))
+        self.assertIn('/download.html?', (ROOT / 'web/data-links.js').read_text(encoding='utf-8'))
+        self.assertIn('fetch(`/api/data?', (ROOT / 'web/data-download.js').read_text(encoding='utf-8'))
 
     def test_committed_manifest_retains_all_public_product_hashes(self):
         value = json.loads(package.MANIFEST.read_bytes())
