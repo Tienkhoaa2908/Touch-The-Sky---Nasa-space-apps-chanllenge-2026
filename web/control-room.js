@@ -136,11 +136,11 @@ function refuel(tier){
 }
 function routeFromOverlay(target){closeOverlay();goTo(target);}
 function startEncounter(){
-  cinemaElapsed=0;last=0;scene.cancelGoal();setState('encounter');renderCinema();scene.setCinematic({kind:'encounter',elapsed:0});$('room-cinema-skip').focus({preventScroll:true});
+  cinemaElapsed=0;last=0;scene.cancelGoal();setState('encounter');renderCinema();scene.setCinematic({kind:'encounter',elapsed:0});if(!embedded)$('room-cinema-skip').focus({preventScroll:true});
 }
 function finishEncounter(){
   if(state!=='encounter')return;
-  journey.encounterSeen=true;saveProgress();scene?.setCinematic(null);introElapsed=0;setState('room');say('explore');$('room-tablet-shortcut').focus({preventScroll:true});
+  journey.encounterSeen=true;saveProgress();scene?.setCinematic(null);introElapsed=0;setState('room');say('explore');if(!embedded||document.activeElement===$('room-cinema-skip'))$('room-tablet-shortcut').focus({preventScroll:true});
 }
 function startFlight(restored=false){
   if(!restored&&(state!=='bridge'&&state!=='room'||!gameActive()||!sceneReady||$('room-canvas').dataset.room!=='cockpit'||!launch(journey)))return;
