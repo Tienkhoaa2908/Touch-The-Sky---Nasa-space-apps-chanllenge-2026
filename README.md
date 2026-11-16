@@ -4,27 +4,19 @@
 
 Touch The Sky is an educational website for middle-school learners and anyone curious about space. It helps visitors understand NASA’s SPHEREx mission through a playable learning story, short lessons, a mission guide, and an interactive way to explore real SPHEREx images. The goal is to make infrared astronomy approachable, build confidence in reading scientific images, and encourage learners to ask what the data can—and cannot—show.
 
-**[Play the learning mission](https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=en#learn)** · [Explore the sky](https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=en#night-sky) · [Tiếng Việt](https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=vi) · [Documentation](docs/README.md) · [Team source repository](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex)
+**[Play the learning mission](https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app/?lang=en#learn)** · [Explore the sky](https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app/?lang=en#night-sky) · [Tiếng Việt](https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app/?lang=vi) · [Documentation](docs/README.md)
 
-## My contribution: backend engineering
+## Backend
 
-My contribution to the NoSleepClub team project focused on backend engineering. This repository is my personal copy of the latest team project, with the deployment connected to my own Vercel project and MongoDB Atlas database.
+I developed the backend services that support Explore the Sky and visitor feedback. The Python API connects the site to the NASA/IPAC Infrared Science Archive (IRSA), prepares SPHEREx FITS observations for viewing, and uses MongoDB Atlas for reviews and request controls.
 
-- **Observation discovery:** Python API routes validate sky position, field size, release, detector, wavelength, and date filters before querying the NASA/IPAC Infrared Science Archive (IRSA) SIA service.
+- **Observation discovery:** API routes validate sky position, field size, release, detector, wavelength, and date filters before querying the NASA/IPAC Infrared Science Archive (IRSA) SIA service.
 - **Image delivery:** The frame API retrieves allow-listed SPHEREx FITS products, reads their WCS and quality masks, aligns compatible observations, and returns rendered cutouts with observation metadata.
 - **Time sequences:** A bounded sequence endpoint loads compatible frames in parallel and returns them with dates and provenance for the Explore the Sky viewer.
-- **Review storage and request controls:** MongoDB Atlas stores private visitor reviews and short-lived request-limit records. The API uses database transactions or atomic updates where needed, TTL indexes, input limits, and privacy-safe diagnostics.
-- **Deployment:** Vercel serves the static learning experience and Python API functions. `MONGODB_URI` is configured as a Vercel environment variable; no database credentials are stored in this repository. The backend uses the dedicated `nosleepclub_nasa_spherex_sandbox` database if the URI does not specify a default database.
+- **Review storage and request controls:** MongoDB Atlas stores visitor reviews and short-lived request-limit records. The API uses database transactions or atomic updates where needed, TTL indexes, input limits, and privacy-safe diagnostics.
+- **Deployment:** Vercel serves the static learning experience and Python API functions. `MONGODB_URI` is configured as an environment variable and is not stored in the repository. The backend uses the `nosleepclub_nasa_spherex_sandbox` database if the URI does not specify a database name.
 
-SPHEREx observations are queried from IRSA; MongoDB is used for backend review and request-control data, not as the source of the astronomy images. The API preserves source metadata and reports viewing limitations so image comparisons are not presented as confirmed detections or motion measurements.
-
-## Watch the 30-second pitch
-
-[![Watch Touch The Sky — 30-second pitch](docs/assets/readme/pitch-cover.png)](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/releases/download/pitch-v3/Touch-the-Sky-30s-v3.mp4)
-
-**[Watch / download MP4](https://github.com/dakiemdarktharr/nosleepclub_nasa_spherex/releases/download/pitch-v3/Touch-the-Sky-30s-v3.mp4)** · [English subtitles](docs/assets/readme/pitch-en.srt) · [Vietnamese subtitles](docs/assets/readme/pitch-vi.srt) · [Media credits](docs/assets/readme/README.md)
-
-30 seconds · 1080p · English narration and captions. The film shows real game and image-comparison interactions, accelerated for the pitch. It records an earlier interface revision; the screenshots below show the newer ship and dialogue.
+SPHEREx observations are queried from IRSA; MongoDB stores application data, not astronomy images. The API preserves source metadata and reports viewing limitations so image comparisons are not presented as confirmed detections or motion measurements.
 
 ## Step aboard
 
@@ -53,7 +45,7 @@ Each lesson includes an activity and connects to a six-question quiz with explan
 
 ### Get to know SPHEREx
 
-The [mission guide](https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=en#about) introduces the observatory, infrared light, detectors and filters, with links to NASA and the archive. Illustrations explain the instrument; they are labeled separately from observations.
+The [mission guide](https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app/?lang=en#about) introduces the observatory, infrared light, detectors and filters, with links to NASA and the archive. Illustrations explain the instrument; they are labeled separately from observations.
 
 ### Explore real SPHEREx images
 
@@ -96,7 +88,7 @@ For the bundled static demo, run `python scripts/serve_demo.py` and open [localh
 - **Mission and learning content:** Structured lesson data, bilingual interface copy, interactive diagrams, quizzes, and browser-local progress storage.
 - **Archive access and image handling:** NASA/IPAC IRSA SIA queries and FITS cutouts; Python services use Astropy, NumPy, and Pillow for FITS/WCS handling and image preparation.
 - **Local preview:** A Python launcher serves the web app and its local API routes. The static demo server can also serve the saved educational products without the live API.
-- **Backend and deployment:** Vercel serves the static site and Python API routes for IRSA search, FITS frames, sequences, and private reviews. MongoDB Atlas supports private review storage and request controls in the personal deployment.
+- **Backend and deployment:** Vercel serves the static site and Python API routes for IRSA search, FITS frames, sequences, and reviews. MongoDB Atlas supports review storage and request controls.
 
 The original research and validation work remains documented under [`docs/`](docs/). Those reports include methods, data provenance, uncertainty qualifications, and open limitations. They should be read in context; their presence does not mean every exploratory analysis is a validated astronomical result.
 
@@ -115,9 +107,9 @@ Start with the [documentation index](docs/README.md), [contribution guide](CONTR
 
 ## NASA Space Apps 2026
 
-**Galactic Problem Solver** participation certificate awarded to **Lưu Anh Khôi**, dated **November 14–15, 2026**.
+**Galactic Problem Solver** certificate awarded to **Dao Tien Khoa**, dated **November 14–15, 2026**.
 
-[![NASA Space Apps 2026 participation certificate for Lưu Anh Khôi](docs/assets/readme/space-apps-2026-certificate.jpeg)](docs/assets/readme/space-apps-2026-certificate.jpeg)
+[![NASA Space Apps 2026 Galactic Problem Solver certificate for Dao Tien Khoa](docs/assets/readme/space-apps-2026-certificate.jpeg)](docs/assets/readme/space-apps-2026-certificate.pdf)
 
 ## What the evidence means
 
@@ -130,6 +122,6 @@ See the [dataset catalog](docs/DATASET_CATALOG.md), [scientific readiness checkl
 
 ## License and credits
 
-Original project code and original documentation use the [MIT License](LICENSE). NASA/IRSA data, fonts, illustrations, generated pitch audio and the certificate retain their own terms; see [NOTICE](NOTICE.md) and [media provenance](docs/assets/readme/README.md).
+Original project code and original documentation use the [MIT License](LICENSE). NASA/IRSA data, fonts, illustrations, and the certificate retain their own terms; see [NOTICE](NOTICE.md) and [media provenance](docs/assets/readme/README.md).
 
 This is an independent NASA Space Apps Challenge project, not an official NASA product or endorsement.

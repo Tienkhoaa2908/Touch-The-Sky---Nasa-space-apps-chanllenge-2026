@@ -16,7 +16,7 @@ import requests
 import truststore
 
 ROOT=Path(__file__).resolve().parents[1]
-BASE='https://nosleepclub-nasa-spherex-sandbox.vercel.app'
+BASE='https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app'
 PINNED_FRAME='https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/2025W19_1B/l2b-v27-2026-197/6/level2_2025W19_1B_0116_1D6_spx_l2b-v27-2026-197.fits'
 PINNED_CUTOUT_SHA='8fafa27d72cd359521246d691659f6cc5d40a61a964a7b3c9591aa5860fa9d77'
 PINNED_RA, PINNED_DEC = 133.7601213914074, -7.242127941212259

@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from scripts.build_data_manifest import CACHE, MANIFEST
 
-BASE = 'https://nosleepclub-nasa-spherex-sandbox.vercel.app'
+BASE = 'https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app'
 TOKEN_PATH = CACHE / 'import-capability.token'
 PERMIT_PATH = CACHE / 'import-permit.json'
 

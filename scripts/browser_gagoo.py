@@ -91,7 +91,7 @@ def learning_case(page, output, name, language):
     expect(phone).to_be_visible()
     phone.press('Enter')
     expect(qr).to_be_visible()
-    expect(qr.get_by_role('link')).to_have_attribute('href', 'https://nosleepclub-nasa-spherex-sandbox.vercel.app/?lang=en#learn')
+    expect(qr.get_by_role('link')).to_have_attribute('href', 'https://touch-the-sky-nasa-space-apps-chanllenge-2026.vercel.app/?lang=en#learn')
     page.wait_for_function('''() => document.querySelector('#learn-qr-dialog img').naturalWidth === 328''')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
     page.keyboard.press('Escape')
